@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizador de Programas</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <!-- Agregaremos un ícono de Google para el botón de "agregar" -->
+    <!-- Asegúrate de que este enlace esté presente para los íconos -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Barra de Navegación -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <a href="#">Organizador</a>
+        </div>
+        <div class="navbar-menu">
+            <!-- El user-info se mostrará en la sidebar -->
+            
+            <button id="menu-toggle-btn" class="icon-button">
+                <i class="material-icons">menu</i>
+            </button>
+        </div>
+    </nav>
+
+    <header>
+        <h1>Programa de Actividades</h1>
+        <p>Próximos dos meses</p>
+    </header>
+
+    <main id="schedule-container">
+        <!-- Los programas se cargarán aquí con JavaScript -->
+    </main>
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-item">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d5/Tailwind_CSS_Logo.svg" alt="Logo" class="sidebar-avatar" />
+                <span class="sidebar-label">Mi Organización</span>
+            </div>
+            <div class="sidebar-item">
+                <i class="material-icons">search</i>
+                <input type="text" id="search-input" class="sidebar-search-input" placeholder="Buscar en programas...">
+            </div>
+            <a href="#" id="show-creation-form-btn" class="sidebar-item">
+                <i class="material-icons">add_circle_outline</i>
+                <span class="sidebar-label">Crear Programa</span>
+            </a>
+        </div>
+
+        <div class="sidebar-body">
+            <!-- Contenido del formulario para crear programa (oculto por defecto) -->
+            <div id="sidebar-form-content" class="hidden">
+                <button id="back-to-menu-btn" class="sidebar-back-button">
+                    <i class="material-icons">arrow_back</i> Volver
+                </button>
+                <h4>Crear Programa</h4>
+                <form id="program-form">
+                    <label for="program-date">Fecha:</label>
+                    <input type="date" id="program-date" required>
+
+                    <label>Asignaciones:</label>
+                    <div id="assignments-fields">
+                        <!-- Los campos de asignación se añadirán aquí dinámicamente -->
+                    </div>
+                    <button type="button" id="add-assignment-field-btn" class="secondary-button">Añadir Asignación</button>
+                    <button type="submit" class="sidebar-button">Guardar Programa</button>
+                </form>
+            </div>
+
+            <!-- Contenido del menú principal de la sidebar -->
+            <div id="sidebar-menu-content">
+                <div class="sidebar-section">
+                    <a href="#" id="home-btn" class="sidebar-item">
+                        <i class="material-icons">home</i>
+                        <span class="sidebar-label">Inicio</span>
+                    </a>
+                    <a href="#" id="events-btn" class="sidebar-item">
+                        <i class="material-icons">event</i>
+                        <span class="sidebar-label">Eventos</span>
+                    </a>
+                    <a href="#" id="manage-members-btn" class="sidebar-item">
+                        <i class="material-icons">groups</i>
+                        <span class="sidebar-label">Gestionar Integrantes</span>
+                    </a>
+                    <a href="#" id="show-stats-btn" class="sidebar-item">
+                        <i class="material-icons">bar_chart</i>
+                        <span class="sidebar-label">Estadísticas</span>
+                    </a>
+                    <a href="#" id="settings-btn" class="sidebar-item">
+                        <i class="material-icons">settings</i>
+                        <span class="sidebar-label">Configuración</span>
+                    </a>
+                </div>
+                <div class="sidebar-spacer"></div>
+                <div class="sidebar-section">
+                     <a href="#" id="support-btn" class="sidebar-item">
+                        <i class="material-icons">help_outline</i>
+                        <span class="sidebar-label">Soporte</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div id="user-menu-button" class="sidebar-item">
+                <img src="https://i.pravatar.cc/40?u=guest" alt="Avatar" id="user-avatar" class="sidebar-avatar" />
+                <span id="sidebar-user-info" class="sidebar-label">Iniciar Sesión</span>
+                <i class="material-icons" id="user-menu-icon">login</i>
+            </div>
+            <!-- Menú desplegable del usuario -->
+            <div id="user-dropdown-menu" class="user-dropdown hidden">
+                <a href="#" id="logout-btn" class="dropdown-item">
+                    <i class="material-icons">logout</i>
+                    <span>Cerrar Sesión</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Overlay para cerrar la sidebar al hacer clic fuera -->
+    <div id="sidebar-overlay" class="hidden"></div>
+
+    <!-- Botón flotante para agregar un nuevo programa -->
+    <button class="fab hidden">
+        <i class="material-icons">add</i>
+    </button>
+
+    <!-- Botón flotante para Imprimir/Exportar a PDF -->
+    <button id="export-pdf-btn" class="fab fab-secondary">
+        <i class="material-icons">share</i>
+    </button>
+
+    <!-- Modal de Inicio de Sesión -->
+    <div id="login-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2>Iniciar Sesión</h2>
+            <p>Ingresa tu DNI para editar los programas.</p>
+            <form id="login-form">
+                <input type="text" id="dni-input" placeholder="DNI" required>
+                <button type="submit">Ingresar</button>
+                <button type="button" id="cancel-login" class="cancel-btn">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para Editar Programa -->
+    <div id="edit-program-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 800px; text-align: left; max-height: 90vh; overflow-y: auto;">
+            <h2>Editar Programa</h2>
+            <form id="edit-program-form">
+                <fieldset>
+                    <legend>Información General</legend>
+                    <div class="form-group" style="width: 100%;">
+                        <label for="edit-fecha-texto">Texto de la Semana (ej: 1-7 DE SEPTIEMBRE):</label>
+                        <input type="text" id="edit-fecha-texto" required>
+                    </div>
+                    <div class="form-group" style="width: 100%;">
+                        <label for="edit-tema-biblico">Lectura Bíblica Semanal (ej: PROVERBIOS 29):</label>
+                        <input type="text" id="edit-tema-biblico" required>
+                    </div>
+                    <div class="switch-container">
+                        <label class="switch">
+                            <input type="checkbox" id="assembly-switch">
+                            <span class="slider"></span>
+                        </label>
+                        <label for="assembly-switch" class="switch-label">Marcar como Semana de Asamblea</label>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Apertura</legend>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="edit-presidente">Presidente:</label><input type="text" id="edit-presidente"></div>
+                        <div class="form-group"><label for="edit-cancion-inicial">Canción Inicial:</label><input type="text" id="edit-cancion-inicial"></div>
+                        <div class="form-group"><label for="edit-oracion-inicial">Oración:</label><input type="text" id="edit-oracion-inicial"></div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="fieldset-tesoros">
+                    <legend>Tesoros de la Biblia</legend>
+                    <div id="edit-tesoros-fields"></div>
+                    <button type="button" class="add-field-btn" data-target="tesoros">Añadir "Tesoros"</button>
+                </fieldset>
+
+                <fieldset class="fieldset-seamos">
+                    <legend>Seamos Mejores Maestros</legend>
+                    <div id="edit-seamos-fields"></div>
+                    <button type="button" class="add-field-btn" data-target="seamos">Añadir "Seamos"</button>
+                </fieldset>
+
+                <fieldset class="fieldset-vida">
+                    <legend>Nuestra Vida Cristiana</legend>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="edit-cancion-intermedia">Canción Intermedia:</label><input type="text" id="edit-cancion-intermedia"></div>
+                    </div>
+                    <div id="edit-vida-fields"></div>
+                    <button type="button" class="add-field-btn" data-target="vida">Añadir "Vida"</button>
+                </fieldset>
+                <fieldset>
+                    <legend>Conclusión</legend>
+                    <hr style="margin: 15px 0;">
+                    <div class="form-grid">
+                        <div class="form-group"><label for="edit-cancion-final">Canción Final:</label><input type="text" id="edit-cancion-final"></div>
+                        <div class="form-group"><label for="edit-oracion-final">Oración Final:</label><input type="text" id="edit-oracion-final"></div>
+                    </div>
+                </fieldset>
+
+                <!-- Contenedor para las listas de sugerencias (datalists) -->
+                <div id="datalists-container"></div>
+
+                <div class="modal-actions">
+                    <button type="button" id="auto-assign-btn" class="nav-button" style="background-color: #28a745;">
+                        <i class="material-icons" style="vertical-align: middle; font-size: 1.2em; margin-right: 5px;">auto_awesome</i>Asignar Automáticamente
+                    </button>
+                    <button type="submit" class="nav-button">Guardar Cambios</button>
+                    <button type="button" id="cancel-edit-program" class="cancel-btn">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Configuración -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2>Configuración</h2>
+            <div class="setting-item">
+                <label for="dark-mode-switch" class="switch-label">Modo Oscuro</label>
+                <label class="switch">
+                    <input type="checkbox" id="dark-mode-switch">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-item" style="margin-top: 20px;">
+                <button type="button" id="edit-profile-btn" class="nav-button">Editar Perfil</button>
+            </div>
+            <button type="button" id="close-settings-modal" class="nav-button" style="margin-top: 20px;">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Modal para Editar Perfil -->
+    <div id="edit-profile-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2>Editar Perfil</h2>
+            <div class="profile-editor">
+                <label for="avatar-file-input" class="profile-avatar-label">
+                    <img src="https://i.pravatar.cc/150?u=guest" alt="Avatar" id="profile-avatar-preview" class="profile-avatar-preview">
+                    <span class="avatar-edit-icon">
+                        <i class="material-icons">edit</i>
+                    </span>
+                </label>
+                <input type="file" id="avatar-file-input" accept="image/*" class="hidden">
+                <p>Haz clic en la imagen para cambiarla.</p>
+            </div>
+            <button type="button" id="save-avatar-btn" class="nav-button">Guardar</button>
+            <button type="button" id="cancel-edit-profile" class="cancel-btn">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Modal de Soporte -->
+    <div id="support-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2>Soporte y Ayuda</h2>
+            <p>
+                Este es el Organizador de Programas v1.0. Aquí puedes encontrar herramientas para solucionar problemas comunes.
+            </p>
+            <div class="support-action">
+                <h4>Restablecer Aplicación</h4>
+                <p>Esto eliminará todos los programas, listas de integrantes e historiales guardados. Usa esta opción si la aplicación no funciona correctamente.</p>
+                <button id="clear-data-btn" class="cancel-btn" style="background-color: #dc3545;">Borrar todos los datos</button>
+            </div>
+            <button type="button" id="close-support-modal" class="nav-button" style="margin-top: 20px;">Cerrar</button>
+        </div>
+    </div>
+
+<!-- Librerías para generar PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
