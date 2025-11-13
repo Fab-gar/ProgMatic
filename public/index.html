@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progmatic</title>
+    <link rel="stylesheet" href="style.css">
+    <link id="favicon" rel="icon" href="https://icongr.am/material/calendar-check.svg?color=2c5d87" type="image/svg+xml"> <!-- LOGO 1: PESTAÑA DEL NAVEGADOR -->
+    <!-- Agregaremos un ícono de Google para el botón de "agregar" -->
+    <!-- Asegúrate de que este enlace esté presente para los íconos -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <!-- Loader de la Aplicación -->
+    <div id="app-loader">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Barra de Navegación -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <a href="#" id="navbar-brand-link">
+                <img id="navbar-logo" src="https://icongr.am/material/calendar-check.svg?color=2c5d87" alt="Logo" class="navbar-logo"> <!-- LOGO 2: BARRA DE NAVEGACIÓN -->
+                <span class="navbar-brand-text">Organizador</span>
+            </a>
+        </div>
+        <div class="navbar-menu">
+           
+            <!-- Menú de Usuario movido a la barra de navegación -->
+            <div id="user-menu-container" class="user-menu-container">
+                <button id="user-menu-button" class="user-menu-button">
+                    <img src="data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236b7280'%3e%3cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3e%3c/svg%3e" alt="Avatar" id="user-avatar" class="navbar-avatar" />
+                    <span id="navbar-user-info" class="navbar-user-info">Iniciar Sesión</span>
+                </button>
+                <div id="user-dropdown-menu" class="user-dropdown hidden">
+                    <a href="#" id="logout-btn" class="dropdown-item">Cerrar Sesión</a>
+                </div>
+        </div>
+         <!-- El user-info se mostrará en la sidebar -->
+            <button id="menu-toggle-btn" class="icon-button">
+                <i class="material-icons" style="padding: 5px;">menu</i>
+            </button>
+    </nav>
+
+    <header>
+        <h1>Programa de Actividades</h1>
+        <p>Próximos dos meses</p>
+    </header>
+
+    <main id="schedule-container">
+        <!-- Los programas se cargarán aquí con JavaScript -->
+    </main>
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+        <div class="sidebar-header">
+            <a href="#" id="sidebar-brand-link" class="sidebar-item">
+                <img id="sidebar-logo" src="https://icongr.am/material/calendar-check.svg?color=2c5d87" alt="Logo" class="sidebar-avatar" /> <!-- LOGO 3: BARRA LATERAL -->
+                <span class="sidebar-label">Mi Organización</span>
+            </a>
+            <div class="sidebar-item">
+                <i class="material-icons">search</i>
+                <input type="text" id="search-input" class="sidebar-search-input" placeholder="Buscar en programas...">
+            </div>
+            <a href="#" id="show-creation-form-btn" class="sidebar-item">
+                <i class="material-icons">add_circle_outline</i>
+                <span class="sidebar-label">Crear Programa</span>
+            </a>
+        </div>
+
+        <div class="sidebar-body">
+            <!-- Submenú para "Crear" -->
+            <div id="sidebar-creation-menu" class="hidden">
+                <button id="back-to-main-menu-btn" class="sidebar-back-button">
+                    <i class="material-icons">arrow_back</i> Volver
+                </button>
+                <div class="sidebar-section">
+                    <a href="#" id="create-meeting-program-btn" class="sidebar-item">
+                        <i class="material-icons">event_note</i>
+                        <span class="sidebar-label">Programa de Reunión</span>
+                    </a>
+                    <a href="#" id="create-preaching-outing-btn" class="sidebar-item">
+                        <i class="material-icons">directions_walk</i>
+                        <span class="sidebar-label">Salida de Predicación</span>
+                    </a>
+                    <a href="#" id="create-av-program-btn" class="sidebar-item">
+                        <i class="material-icons">headset_mic</i>
+                        <span class="sidebar-label">Audio y Video</span>
+                    </a>
+                    <a href="#" id="create-attendant-program-btn" class="sidebar-item">
+                        <i class="material-icons">supervisor_account</i>
+                        <span class="sidebar-label">Acomodadores</span>
+                    </a>
+                    <a href="#" id="show-stats-btn" class="sidebar-item">
+                        <i class="material-icons">bar_chart</i>
+                        <span class="sidebar-label">Estadísticas</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Contenido del menú principal de la sidebar -->
+            <div id="sidebar-menu-content">
+                <div class="sidebar-section">
+                    <a href="#" id="home-btn" class="sidebar-item">
+                        <i class="material-icons">home</i>
+                        <span class="sidebar-label">Inicio</span>
+                    </a>
+                    <div id="events-menu-toggle" class="sidebar-item">
+                        <i class="material-icons">event</i>
+                        <span class="sidebar-label">Eventos</span>
+                        <i class="material-icons" id="events-toggle-icon" style="margin-left: auto;">expand_more</i>
+                    </div>
+                    <div id="events-submenu" class="hidden" style="padding-left: 20px;">
+                        <a href="#" id="view-events-btn" class="sidebar-item">
+                            <i class="material-icons">list_alt</i>
+                            <span class="sidebar-label">Ver Eventos</span>
+                        </a>
+                    </div>
+                    <div id="cleaning-menu-toggle" class="sidebar-item">
+                        <i class="material-icons">cleaning_services</i>
+                        <span class="sidebar-label">Limpieza</span>
+                        <i class="material-icons" id="cleaning-toggle-icon" style="margin-left: auto;">expand_more</i>
+                    </div>
+                    <div id="cleaning-submenu" class="hidden" style="padding-left: 20px;">
+                        <a href="#" id="cleaning-schedule-btn" class="sidebar-item">
+                            <i class="material-icons">calendar_today</i>
+                            <span class="sidebar-label">Programa</span>
+                        </a>
+                        <a href="#" id="cleaning-suggestions-btn" class="sidebar-item">
+                            <i class="material-icons">lightbulb</i>
+                            <span class="sidebar-label">Sugerencias</span>
+                        </a>
+                    </div>
+                    <a href="#" id="territories-btn" class="sidebar-item">
+                        <i class="material-icons">map</i>
+                        <span class="sidebar-label">Territorios</span>
+                    </a>
+                    <a href="#" id="manage-members-btn" class="sidebar-item">
+                        <i class="material-icons">groups</i>
+                        <span class="sidebar-label">Gestionar Integrantes</span>
+                    </a>
+                    <a href="#" id="congregation-groups-btn" class="sidebar-item">
+                        <i class="material-icons">group_work</i>
+                        <span class="sidebar-label">Grupos</span>
+                    </a>
+                    <a href="#" id="send-report-btn" class="sidebar-item">
+                        <i class="material-icons">send</i>
+                        <span class="sidebar-label">Enviar informe</span>
+                    </a>
+                    <a href="#" id="manage-reports-btn" class="sidebar-item">
+                        <i class="material-icons">inventory</i>
+                        <span class="sidebar-label">Gestionar informes</span>
+                    </a>
+                    <a href="#" id="settings-btn" class="sidebar-item">
+                        <i class="material-icons">settings</i>
+                        <span class="sidebar-label">Configuración</span>
+                    </a>
+                    <a href="#" id="manage-users-btn" class="sidebar-item">
+                        <i class="material-icons">manage_accounts</i>
+                        <span class="sidebar-label">Gestionar Usuarios</span>
+                    </a>
+                </div>
+                <div class="sidebar-spacer"></div>
+                <div class="sidebar-section">
+                     <a href="#" id="support-btn" class="sidebar-item">
+                        <i class="material-icons">help_outline</i>
+                        <span class="sidebar-label">Soporte</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <!-- El menú de usuario ha sido movido a la barra de navegación superior -->
+        </div>
+    </aside>
+
+    <!-- Overlay para cerrar la sidebar al hacer clic fuera -->
+    <div id="sidebar-overlay" class="hidden"></div>
+
+    <!-- Botón flotante para agregar un nuevo programa -->
+    <button class="fab hidden">
+        <i class="material-icons">add</i>
+    </button>
+
+    <!-- Botón flotante para Imprimir/Exportar a PDF -->
+    <button id="export-pdf-btn" class="fab fab-secondary hidden">
+        <i class="material-icons">file_download</i>
+    </button>
+
+    <!-- Modal de Inicio de Sesión -->
+    <div id="login-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2>Iniciar Sesión</h2>
+            <p>Ingresa tu DNI para editar los programas.</p>
+            <form id="login-form">
+                <input type="text" id="dni-input" placeholder="DNI" required inputmode="numeric" pattern="[0-9]*">
+                <button type="submit">Ingresar</button>
+                <button type="button" id="cancel-login" class="cancel-btn">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para Editar Programa -->
+    <div id="edit-program-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 800px; text-align: left; max-height: 90vh; overflow-y: auto;">
+            <h2>Editar Programa</h2>
+            <form id="edit-program-form">
+                <fieldset>
+                    <legend>Información General</legend>
+                    <div class="form-group" style="width: 100%;">
+                        <label for="edit-fecha-texto">Texto de la Semana (ej: 1-7 DE SEPTIEMBRE):</label>
+                        <input type="text" id="edit-fecha-texto" required>
+                    </div>
+                    <div class="form-group" style="width: 100%;">
+                        <label for="edit-tema-biblico">Lectura Bíblica Semanal (ej: PROVERBIOS 29):</label>
+                        <input type="text" id="edit-tema-biblico" required>
+                    </div>
+                    <div class="switch-container">
+                        <label class="switch">
+                            <input type="checkbox" id="assembly-switch">
+                            <span class="slider"></span>
+                        </label>
+                        <label for="assembly-switch" class="switch-label">Marcar como Semana de Asamblea</label>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Apertura</legend>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="edit-presidente">Presidente:</label><input type="text" id="edit-presidente"></div>
+                        <div class="form-group"><label for="edit-cancion-inicial">Canción Inicial:</label><input type="text" id="edit-cancion-inicial"></div>
+                        <div class="form-group"><label for="edit-oracion-inicial">Oración:</label><input type="text" id="edit-oracion-inicial"></div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="fieldset-tesoros">
+                    <legend>Tesoros de la Biblia</legend>
+                    <div id="edit-tesoros-fields"></div>
+                    <button type="button" class="add-field-btn" data-target="tesoros">Añadir "Tesoros"</button>
+                </fieldset>
+
+                <fieldset class="fieldset-seamos">
+                    <legend>Seamos Mejores Maestros</legend>
+                    <div id="edit-seamos-fields"></div>
+                    <button type="button" class="add-field-btn" data-target="seamos">Añadir "Seamos"</button>
+                </fieldset>
+
+                <fieldset class="fieldset-vida">
+                    <legend>Nuestra Vida Cristiana</legend>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="edit-cancion-intermedia">Canción Intermedia:</label><input type="text" id="edit-cancion-intermedia"></div>
+                    </div>
+                    <div id="edit-vida-fields"></div>
+                    <button type="button" class="add-field-btn" data-target="vida">Añadir "Vida"</button>
+                </fieldset>
+                <fieldset>
+                    <legend>Conclusión</legend>
+                    <hr style="margin: 15px 0;">
+                    <div class="form-grid">
+                        <div class="form-group"><label for="edit-cancion-final">Canción Final:</label><input type="text" id="edit-cancion-final"></div>
+                        <div class="form-group"><label for="edit-oracion-final">Oración Final:</label><input type="text" id="edit-oracion-final"></div>
+                    </div>
+                </fieldset>
+
+                <!-- Contenedor para las listas de sugerencias (datalists) -->
+                <div id="datalists-container"></div>
+
+                <div class="modal-actions">
+                    <button type="button" id="auto-assign-btn" class="nav-button" style="background-color: #28a745;">
+                        <i class="material-icons" style="vertical-align: middle; font-size: 1.2em; margin-right: 5px;">auto_awesome</i>Asignar Automáticamente
+                    </button>
+                    <button type="submit" class="nav-button">Guardar Cambios</button>
+                    <button type="button" id="cancel-edit-program" class="cancel-btn">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Configuración -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2>Configuración</h2>
+            <div class="setting-item">
+                <label for="dark-mode-switch" class="switch-label">Modo Oscuro</label>
+                <label class="switch">
+                    <input type="checkbox" id="dark-mode-switch">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-item" style="margin-top: 20px;">
+                <button type="button" id="edit-profile-btn" class="nav-button">Editar Perfil</button>
+            </div>
+            <button type="button" id="close-settings-modal" class="nav-button" style="margin-top: 20px;">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Modal para Editar Perfil -->
+    <div id="edit-profile-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2>Editar Perfil</h2>
+            <div class="profile-editor">
+                <label for="avatar-file-input" class="profile-avatar-label">
+                    <img src="https://i.pravatar.cc/150?u=guest" alt="Avatar" id="profile-avatar-preview" class="profile-avatar-preview">
+                    <span class="avatar-edit-icon">
+                        <i class="material-icons">edit</i>
+                    </span>
+                </label>
+                <input type="file" id="avatar-file-input" accept="image/*" class="hidden">
+                <p>Haz clic en la imagen para cambiarla.</p>
+            </div>
+            <button type="button" id="save-avatar-btn" class="nav-button">Guardar</button>
+            <button type="button" id="cancel-edit-profile" class="cancel-btn">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Modal de Soporte -->
+    <div id="support-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2>Soporte y Ayuda</h2>
+            <p>
+                Este es el Organizador de Programas v1.0. Aquí puedes encontrar herramientas para solucionar problemas comunes.
+            </p>
+            <div class="support-action">
+                <h4>Restablecer Aplicación</h4>
+                <p>Esto eliminará todos los programas, listas de integrantes e historiales guardados. Usa esta opción si la aplicación no funciona correctamente.</p>
+                <button id="clear-data-btn" class="cancel-btn" style="background-color: #dc3545;">Borrar todos los datos</button>
+            </div>
+            <button type="button" id="close-support-modal" class="nav-button" style="margin-top: 20px;">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Modal para Editar Privilegios de Integrante -->
+    <div id="edit-privileges-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2 id="edit-privileges-title">Editar Privilegios</h2>
+            <button type="button" class="close-modal-btn">&times;</button>
+            <form id="edit-privileges-form">
+                <fieldset id="edit-privileges-fieldset" style="border: 1px solid #ddd; border-radius: var(--border-radius); padding: 15px; margin-top: 10px; width: 100%; box-sizing: border-box;">
+                    <div id="edit-privileges-grid" class="privileges-grid">
+                        <!-- Los checkboxes se cargarán aquí -->
+                    </div>
+                </fieldset>
+                <button type="button" id="cancel-edit-privileges" class="cancel-btn">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación Genérico -->
+    <div id="confirmation-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2 id="confirmation-modal-title">Confirmar Acción</h2>
+            <p id="confirmation-modal-body">¿Estás seguro de que quieres realizar esta acción?</p>
+            <div class="modal-actions" style="justify-content: flex-end;">
+                <button id="confirm-action-btn" class="nav-button">Confirmar</button>
+                <button id="cancel-action-btn" class="cancel-btn">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerta Flotante de Limpieza -->
+    <div id="cleaning-alert" class="floating-alert hidden">
+        <div id="cleaning-alert-header">
+            <i class="material-icons">cleaning_services</i>
+            <span>Limpieza Semanal</span>
+        </div>
+        <div id="cleaning-alert-body">
+            <p>Grupos asignados: <strong id="cleaning-alert-groups"></strong></p>
+        </div>
+        <button id="close-cleaning-alert" class="close-alert-btn">&times;</button>
+    </div>
+
+    <!-- Modal para ver integrantes de limpieza -->
+    <div id="cleaning-members-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2 id="cleaning-members-modal-title">Integrantes de Limpieza</h2>
+            <div id="cleaning-members-list" class="member-list-modal"></div>
+            <button type="button" id="close-cleaning-members-modal" class="nav-button" style="margin-top: 20px;">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Modal para Enviar Informe -->
+    <div id="send-report-modal" class="modal-overlay hidden">
+        <div class="modal-content report-modal-content" style="max-height: 90vh; overflow-y: auto;">
+            <div class="modal-header" style="position: sticky; top: 0; z-index: 1;">
+                <i class="material-icons">send</i>
+                <h2>Enviar Informe</h2>
+            </div>
+            <div class="modal-body">
+                <form id="send-report-form">
+                    <div class="form-group"><label for="report-name">Nombre y Apellido:</label><input type="text" id="report-name" required></div>
+                    <div class="form-group"><label for="report-month-select">Mes del Informe:</label><select id="report-month-select" required></select></div>
+                    
+                    <fieldset class="report-fieldset">
+                        <legend>Participación</legend>
+                        <div class="report-option">
+                            <input type="checkbox" id="report-participated"><label for="report-participated">Sí, participé en el ministerio este mes</label>
+                        </div>
+                    </fieldset>
+                    
+                    <fieldset class="report-fieldset">
+                        <legend>Precursorado</legend>
+                        <div class="report-option">
+                            <input type="checkbox" id="report-regular-pioneer"><label for="report-regular-pioneer">Soy Precursor Regular</label>
+                        </div>
+                        <div id="regular-pioneer-details" class="hidden regular-pioneer-details-grid">
+                            <div class="form-group">
+                                <label for="report-hours">Horas:</label><input type="number" id="report-hours" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="report-studies">Estudios:</label><input type="number" id="report-studies" min="0">
+                            </div>
+                        </div>
+                        <hr class="fieldset-divider">
+                        <label class="pioneer-options-label">¿Hice el precursorado auxiliar?</label>
+                        <div class="pioneer-options">
+                            <div class="report-option"><input type="radio" name="pioneer-type" value="none" id="pioneer-none" checked><label for="pioneer-none">No</label></div>
+                            <div class="report-option"><input type="radio" name="pioneer-type" value="15" id="pioneer-15"><label for="pioneer-15">15h</label></div>
+                            <div class="report-option"><input type="radio" name="pioneer-type" value="30" id="pioneer-30"><label for="pioneer-30">30h</label></div>
+                        </div>
+                    </fieldset>
+                    
+                    <div class="form-group"><label for="report-notes">Notas (opcional):</label><textarea id="report-notes" rows="2" placeholder="Puede incluir horas, revisitas, etc."></textarea></div>
+                </form>
+                <div class="modal-actions">
+                    <button type="submit" form="send-report-form" class="nav-button">Enviar</button>
+                    <button type="button" id="cancel-report-btn" class="cancel-btn">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal/Vista para Gestionar Usuarios -->
+    <div id="user-manager-view" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 700px; text-align: left;">
+            <div class="modal-header">
+                <i class="material-icons">manage_accounts</i>
+                <h2>Gestionar Usuarios</h2>
+            </div>
+            <div class="modal-body">
+                <form id="add-user-form" class="add-user-form" style="margin-bottom: 20px;">
+                    <fieldset style="margin: 0;">
+                        <legend>Añadir Nuevo Usuario</legend>
+                        <div class="add-user-grid">
+                            <div class="form-group">
+                                <label for="new-user-dni">DNI:</label>
+                                <input type="text" id="new-user-dni" placeholder="DNI del usuario" required inputmode="numeric" pattern="[0-9]*">
+                            </div>
+                            <div class="form-group">
+                                <label for="new-user-name">Nombre:</label>
+                                <input type="text" id="new-user-name" placeholder="Nombre completo" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-user-role">Rol:</label>
+                            <select id="new-user-role" required>
+                                <option value="viewer">Lector</option>
+                                <option value="preaching_manager">Encargado Predicación</option>
+                                <option value="av_attendant_manager">Encargado A/V y Acomodadores</option>
+                                <option value="meeting_manager">Encargado Reuniones</option>
+                                <option value="cleaning_manager">Encargado Limpieza</option>
+                                <option value="admin">Administrador</option>
+                            </select>
+                        </div>
+                    </fieldset>
+                </form>
+
+                <h3>Usuarios Existentes</h3>
+                <div id="users-list-container">
+                    <!-- La lista de usuarios se cargará aquí -->
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="submit" form="add-user-form" class="nav-button">Añadir Usuario</button>
+                <button type="button" id="cancel-user-manager-btn" class="cancel-btn" style="margin-left: auto;">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Editar Rol de Usuario (pequeño) -->
+    <div id="edit-user-role-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 350px;">
+            <h2 id="edit-user-role-title">Editar Rol de Usuario</h2>
+            <p id="edit-user-role-name"></p>
+            <select id="edit-user-role-select"></select>
+            <div class="modal-actions" style="justify-content: flex-end;">
+                <button id="save-user-role-btn" class="nav-button">Guardar</button>
+                <button id="cancel-user-role-btn" class="cancel-btn">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Sugerencias de Limpieza -->
+    <div id="cleaning-suggestions-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 600px; text-align: left;">
+            <div class="modal-header">
+                <i class="material-icons">lightbulb</i>
+                <h2>Sugerencias de Limpieza</h2>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <!-- El contenido se generará dinámicamente -->
+                <div id="cleaning-suggestions-content"></div>
+
+                <!-- Formulario de edición (oculto por defecto) -->
+                <div id="cleaning-suggestions-editor" class="hidden" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                    <h4>Añadir Nueva Sugerencia</h4>
+                    <form id="add-suggestion-form" style="display: flex; gap: 10px;">
+                        <input type="text" id="new-suggestion-text" placeholder="Escribe una nueva tarea..." required style="flex-grow: 1;">
+                        <button type="submit" class="nav-button">Añadir</button>
+                    </form>
+                </div>
+
+                <!-- Contenedor para futuros archivos de instrucciones -->
+                <div id="cleaning-instructions-files" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                    <h4>Documentos de Instrucciones</h4>
+                    <!-- Formulario de subida (oculto por defecto) -->
+                    <form id="upload-instruction-form" class="hidden" style="margin-bottom: 15px;">
+                        <input type="file" id="instruction-file-input" required>
+                        <button type="submit" class="nav-button" style="margin-left: 10px;">Subir Archivo</button>
+                        <small id="upload-progress" style="margin-left: 10px;"></small>
+                    </form>
+                    <!-- Lista de archivos subidos -->
+                    <div id="cleaning-instructions-list">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions" style="justify-content: flex-end;">
+                <button type="button" id="close-cleaning-suggestions-btn" class="nav-button">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación Toast Personalizada -->
+    <div id="toast-notification" class="toast hidden">
+        <div class="toast-icon">
+            <i class="material-icons">check_circle</i>
+        </div>
+        <div id="toast-message" class="toast-message">
+            Informe enviado con éxito.
+        </div>
+    </div>
+<!-- Librerías para generar PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- SDK de Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+
+<script>
+  // Tu configuración de Firebase (reemplaza con la tuya)
+  const firebaseConfig = { // <-- PEGA AQUÍ TU CONFIGURACIÓN REAL
+   apiKey: "AIzaSyAdzKV2MSsb-kUL-ihpizbUjexzzDmhBrc",
+  authDomain: "progmatic-8682d.firebaseapp.com",
+  projectId: "progmatic-8682d",
+  storageBucket: "progmatic-8682d.firebasestorage.app",
+  messagingSenderId: "160745471079",
+  appId: "1:160745471079:web:fd1016a1394ce41bd3e8c2",
+  measurementId: "G-88Q853JNHE"
+  }; // Este es solo un ejemplo, usa el tuyo
+  // Inicializar Firebase
+  firebase.initializeApp(firebaseConfig);
+</script>
+
+<script src="script.js"></script>
+
+<!-- Registro del Service Worker para PWA -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(registration => console.log('Service Worker registrado con éxito:', registration))
+        .catch(err => console.log('Fallo en el registro del Service Worker:', err));
+    });
+  }
+</script>
+</body>
+</html>

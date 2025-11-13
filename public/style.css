@@ -1,0 +1,2649 @@
+/* style.css */
+:root {
+    --primary-color: #2c5d87;
+    /* Un azul similar al de la app */
+    --background-color: #f0f2f5;
+    --card-background: #ffffff;
+    --text-color: #333333;
+    --text-light: #6b7280;
+    --text-secondary-color: #555555;
+    --border-radius: 8px;
+    --box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+body.dark-mode {
+    --primary-color: #5a9bd5;
+    /* Un azul más brillante para el modo oscuro */
+    --background-color: #121212;
+    --card-background: #1e1e1e;
+    --text-color: #e0e0e0;
+    --text-light: #a0a0a0;
+    --text-secondary-color: #b0b0b0;
+    --box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+body.dark-mode input[type="text"],
+body.dark-mode input[type="date"],
+body.dark-mode input[type="password"],
+body.dark-mode select {
+    background-color: #2a2a2a;
+    color: var(--text-color);
+    border: 1px solid #444;
+}
+
+body.dark-mode .modal-actions {
+    background-color: var(--card-background);
+}
+
+body.dark-mode .cancel-btn {
+    background-color: #333;
+}
+
+body.dark-mode .support-action {
+    background-color: #2a2a2a;
+    border-color: #444;
+}
+
+body.dark-mode .member-item {
+    border-bottom-color: #333;
+}
+
+body.dark-mode #privileges-fieldset {
+    border-color: #444;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    transition: padding-right 0.3s ease-in-out;
+    /* Transición para el contenido principal */
+}
+
+/* --- Barra de Navegación --- */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--card-background);
+    padding: 0 20px;
+    height: 60px;
+    box-shadow: var(--box-shadow);
+    /* Fijar la barra de navegación en la parte superior */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 950;
+}
+
+.navbar-brand a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.navbar-logo {
+    height: 30px;
+    /* Altura del logo */
+    width: auto;
+}
+
+.navbar-brand-text {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.navbar-menu {
+    display: flex;
+    align-items: center;
+
+}
+
+.nav-button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+}
+
+/* Estilo para botones en estado de carga */
+.nav-button.loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: transparent !important; /* Oculta el texto */
+    pointer-events: none; /* Deshabilita clics mientras carga */
+}
+
+.nav-button.loading::after {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+.icon-button {
+    background-color: transparent;
+    border: none;
+    color: var(--primary-color);
+    cursor: pointer;
+    padding: 28px;
+}
+
+.user-menu-container {
+    position: relative;
+}
+
+.user-menu-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: var(--border-radius);
+    transition: background-color 0.2s;
+}
+
+.user-menu-button:hover {
+    background-color: var(--background-color);
+}
+
+.navbar-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.navbar-user-info {
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+@media (max-width: 767px) {
+    .navbar-user-info {
+        display: none;
+        /* Ocultar el nombre en móvil, mostrar solo el avatar */
+    }
+}
+
+#menu-toggle-btn {
+    margin-right: 10px;
+    /* Añade un margen a la derecha para separarlo del borde */
+}
+
+
+/* --- Sidebar --- */
+#sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    /* Cambiado de 'left' a 'right' */ /* Cambiado de 'left' a 'right' */
+    height: 100vh;
+    width: 250px;
+    /* Ancho de la barra lateral */
+    background-color: var(--card-background);
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+    /* Sombra en el lado izquierdo */
+    z-index: 990;
+    /* Mayor que la navbar (950) y menor que los modales (1000) */
+    transform: translateX(100%);
+    /* Oculto hacia la derecha */
+    transition: transform 0.3s ease-in-out, width 0.3s ease-in-out;
+    display: flex;
+    flex-direction: column;
+    /* Organiza los elementos de la sidebar en una columna */
+}
+
+/* Cuando la sidebar está activa, se hace visible */
+#sidebar.active {
+    transform: translateX(0);
+}
+
+.sidebar-body {
+    flex-grow: 1;
+    /* Ocupa el espacio restante */
+    overflow-y: auto;
+    /* Scroll si el contenido es muy largo */
+    padding: 10px;
+    /* Añadir algo de padding interno */
+}
+
+.sidebar-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--text-color);
+    font-weight: 500;
+    transition: background-color 0.2s;
+    cursor: pointer;
+}
+
+.sidebar-item:hover {
+    background-color: var(--background-color);
+}
+
+.sidebar-item .material-icons {
+    color: var(--text-light);
+    font-size: 20px;
+}
+
+.sidebar-label {
+    font-size: 0.9rem;
+}
+
+.sidebar-item .sidebar-label {
+    transition: opacity 0.2s ease-in-out;
+}
+
+/* Ocultar etiquetas y flechas por defecto (móvil) */
+.sidebar-label,
+/* Oculta el texto de los items */
+.sidebar-item>.material-icons:nth-of-type(2),
+/* Oculta la flecha del menú de usuario */
+#search-input {
+    /* Oculta el campo de búsqueda */
+    opacity: 0;
+    width: 0;
+    overflow: hidden;
+}
+
+/* Mostrar etiquetas y el campo de búsqueda cuando la sidebar está activa */
+#sidebar.active .sidebar-label,
+#sidebar.active .sidebar-item>.material-icons:nth-of-type(2),
+#sidebar.active #search-input {
+    opacity: 1;
+    width: auto;
+}
+
+.sidebar-spacer {
+    height: 1px;
+    background-color: #e5e7eb;
+    /* Un gris claro para el divisor */
+    margin: 16px 0;
+}
+
+#sidebar-form-content h4 {
+    margin-top: 0;
+    color: var(--primary-color);
+}
+
+/* Ajustar el main content cuando la sidebar está activa */
+
+header {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 20px;
+    text-align: center;
+    box-shadow: var(--box-shadow);
+    margin-top: 60px;
+    /* Añade un margen superior igual a la altura de la navbar */
+    transition: padding-right 0.3s ease-in-out;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.8em;
+}
+
+header p {
+    margin: 5px 0 0;
+    opacity: 0.9;
+}
+
+main {
+    /* Añadir padding superior para que el contenido no quede debajo de la navbar fija */
+    padding: 75px 15px 20px 15px;
+    max-width: 760px;
+    transition: padding-right 0.3s ease-in-out;
+    margin: 0 auto;
+    /* Centra el contenido */
+}
+
+.schedule-card {
+    background-color: var(--card-background);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--box-shadow);
+    animation: fadeIn 0.5s ease-out forwards;
+    transition: transform 0.2s;
+}
+
+.schedule-card:hover {
+    transform: translateY(-3px);
+}
+
+.schedule-card h2 {
+    margin-top: 0;
+    font-size: 1.3em;
+    color: var(--primary-color);
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+
+.assignment {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 1em;
+}
+
+.assignment-title {
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.assignment-person {
+    color: var(--text-secondary-color);
+}
+
+/* Botón flotante (FAB - Floating Action Button) */
+.fab {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    z-index: 800;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.fab:hover {
+    background-color: #1e4263;
+    /* Un azul más oscuro */
+}
+
+.fab-secondary {
+    bottom: 100px;
+    /* Posiciona el botón secundario encima del principal */
+    background-color: #6c757d;
+    /* Un color gris para diferenciarlo */
+}
+
+/* --- Estilos para el Modal de Login --- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    /* Añade un espacio alrededor del modal para que no toque los bordes */
+    z-index: 1000;
+}
+
+.modal-content {
+    background-color: var(--card-background);
+    color: var(--text-color);
+    padding: 30px;
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    position: relative;
+    /* Para el botón de cerrar */
+    display: flex;
+    flex-direction: column;
+    /* Nuevo: para que el body y actions se organicen verticalmente */
+    max-height: 90vh;
+}
+
+.close-modal-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.05);
+    border: none;
+    font-size: 2em;
+    color: var(--text-light);
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+
+.modal-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    bottom: 0; /* Se pega en la parte inferior del contenedor de scroll */
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--card-background);
+    padding: 15px;
+    margin: 20px -30px -30px -30px; /* Compensa el padding del modal-content */
+    border-top: 1px solid #eee;
+    border-radius: 0 0 var(--border-radius) var(--border-radius);
+}
+
+.modal-body {
+    overflow-y: auto;
+    /* Permite el scroll solo en el cuerpo del modal */
+}
+
+.close-modal-btn:hover {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.modal-content h2 {
+    margin-top: 0;
+    color: var(--primary-color);
+}
+
+#login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+#login-form input {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius);
+}
+
+#login-form button {
+    padding: 12px;
+    border-radius: var(--border-radius);
+    border: none;
+    background-color: var(--primary-color);
+    color: white;
+    cursor: pointer;
+    font-size: 1em;
+}
+
+.cancel-btn {
+    background-color: #e9ecef;
+    /* Un gris claro */
+    color: var(--text-color);
+    border: 1px solid transparent;
+    transition: background-color 0.2s;
+}
+
+.cancel-btn:hover {
+    background-color: #dee2e6;
+    /* Un poco más oscuro al pasar el cursor */
+}
+
+.sidebar-back-button {
+    display: flex;
+    align-items: center;
+    background: none;
+    border: none;
+    color: var(--text-secondary-color);
+    font-size: 1em;
+    cursor: pointer;
+    padding: 0;
+    margin-bottom: 20px;
+}
+
+.sidebar-back-button:hover {
+    color: var(--primary-color);
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    background: none;
+    border: none;
+    color: var(--text-secondary-color);
+    font-size: 1em;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: var(--border-radius);
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.back-button:hover {
+    color: var(--primary-color);
+    background-color: #e9ecef;
+}
+
+.sidebar-back-button .material-icons {
+    margin-right: 5px;
+}
+
+/* --- Estilos para el formulario de programa (ahora en la sidebar) --- */
+#program-form label {
+    display: block;
+    margin-bottom: 5px;
+    margin-top: 10px;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+#program-form input[type="date"],
+#program-form input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius);
+    box-sizing: border-box;
+}
+
+.assignment-input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+    align-items: center;
+}
+
+.assignment-input-group input {
+    flex-grow: 1;
+}
+
+.assignment-input-group .remove-assignment-btn {
+    background-color: #dc3545;
+    /* Rojo para eliminar */
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.assignment-input-group .remove-assignment-btn:hover {
+    background-color: #c82333;
+}
+
+#add-assignment-field-btn {
+    background-color: #6c757d;
+    /* Gris para añadir */
+    color: white;
+    padding: 8px 15px;
+    border-radius: var(--border-radius);
+    border: none;
+    cursor: pointer;
+    margin: 10px 0;
+    align-self: flex-start;
+}
+
+/* Inputs más redondeados */
+input[type="text"],
+input[type="password"],
+input[type="date"],
+input[type="time"],
+input[type="number"],
+select,
+textarea {
+    border-radius: 4px !important; /* Redondeo más sutil, como en el editor de reuniones */
+    padding: 8px !important; /* Campos más compactos */
+}
+
+.sidebar-button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+}
+
+#add-assignment-field-btn:hover {
+    background-color: #5a6268;
+}
+
+/* Ocultar botones flotantes en vistas de edición/creación */
+body.editor-active .fab,
+body.editor-active .fab-secondary {
+    display: none;
+}
+
+
+/* --- Clase de utilidad --- */
+.hidden {
+    display: none !important;
+}
+
+.print-hidden {
+    display: none !important;
+}
+
+/* --- Estilos para Sidebar Colapsada y Responsiva --- */
+
+/* En pantallas grandes, la sidebar empuja el contenido */
+@media (min-width: 768px) {
+    /*
+     * Ya no se necesitan reglas específicas para la sidebar en escritorio.
+     * El comportamiento por defecto (oculta) y el estado .active (visible y expandida)
+     * se controlan ahora de forma global, unificando la experiencia en móvil y escritorio.
+     * El botón de menú ahora es visible en todas las resoluciones.
+    */
+}
+
+/* El overlay siempre estará disponible para cerrar la sidebar */
+#sidebar-overlay {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 989;
+    /* Justo debajo de la sidebar */
+    /* Por defecto es transparente */
+    background-color: transparent;
+}
+
+/* --- Estilos para Móviles (Barra de Navegación Superior) --- */
+@media (max-width: 767px) {
+
+    /* Ajustar la barra de navegación principal */
+    .navbar {
+        justify-content: space-between;
+        /* Título a la izquierda, botón a la derecha */
+    }
+
+    /* Ocultar el texto "Organizador" en móvil, dejando solo el logo */
+    .navbar-brand-text {
+        display: none;
+    }
+
+    /* Ocultar el segundo encabezado en móviles */
+    header {
+        display: none;
+    }
+
+    /* Mostrar el botón de menú (hamburguesa) */
+    #menu-toggle-btn {
+        display: flex;
+        /* Usar flex para alinear el ícono si es necesario */
+    }
+
+    #sidebar-overlay:not(.hidden) {
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    /* Ajustar el padding del contenido principal en móvil */
+    main {
+        padding-top: 80px;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .sidebar-item {
+        justify-content: flex-start;
+        /* Alineamos el contenido a la izquierda */
+        padding: 12px;
+        /* Padding normal para los ítems */
+    }
+}
+
+/* --- Animaciones --- */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* --- Estilos para el Menú Desplegable del Usuario --- */
+.user-dropdown {
+    position: absolute;
+    /* Cambiado para que funcione en la navbar */
+    top: calc(100% + 8px);
+    /* Se posiciona debajo del botón */
+    right: 0;
+    /* Alineado a la derecha */
+    left: auto;
+    background-color: var(--card-background);
+    border-radius: var(--border-radius);
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.1);
+    padding: 8px;
+    z-index: 10;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--text-color);
+    font-size: 0.9rem;
+}
+
+.dropdown-item:hover {
+    background-color: var(--background-color);
+}
+
+/* --- Estilos para la Vista de Edición de Programa --- */
+
+/* Oculta el header original cuando el editor está activo */
+body.editor-active header {
+    display: none;
+}
+
+/* Contenedor principal del editor */
+.programa-container {
+    width: 100%;
+    max-width: 100%;
+    background-color: var(--card-background);
+    padding: 20px;
+    border: 1px solid #ccc;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    margin: 0 auto;
+}
+
+/* Encabezado del programa impreso */
+.programa-container .header {
+    display: block;
+    /* Anula el display:none de body.editor-active */
+    text-align: right;
+    font-size: 10px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid #000;
+    padding-bottom: 2px;
+    background-color: transparent;
+    color: initial;
+    box-shadow: none;
+    height: auto;
+}
+
+.programa-container .header h1 {
+    font-size: 14px;
+    text-align: center;
+    margin: 5px 0 10px 0;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+/* Estilo para las secciones de la semana */
+.semana-programa {
+    border: 1px solid #000;
+    padding: 10px;
+    margin-bottom: 20px;
+    font-size: 12px;
+}
+
+.semana-titulo {
+    background-color: #e0e0e0;
+    padding: 3px;
+    margin: -10px -10px 10px -10px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #000;
+}
+
+.semana-titulo div {
+    padding: 0 5px;
+}
+
+.semana-titulo .fecha {
+    font-size: 14px;
+}
+
+/* Estilos para las partes del programa (TESOROS, SEAMOS, NUESTRA VIDA) */
+.parte-titulo {
+    font-weight: bold;
+    font-size: 12px;
+    text-transform: uppercase;
+    margin: 10px 0 5px 0;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 2px;
+}
+
+/* Estilos para las actividades */
+.programa-container .actividad {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    align-items: flex-start;
+}
+
+.actividad-detalle {
+    flex-grow: 1;
+}
+
+.actividad-nombre {
+    font-weight: bold;
+}
+
+.actividad-tiempo {
+    font-weight: normal;
+    font-style: italic;
+}
+
+.actividad-participantes {
+    font-weight: bold;
+    text-align: right;
+    width: 30%;
+    /* Ajuste el ancho para la columna de nombres */
+    padding-left: 10px;
+}
+
+.meta-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.meta-info-item {
+    display: flex;
+    gap: 10px;
+    font-weight: bold;
+}
+
+.meta-info-item span {
+    font-weight: normal;
+}
+
+.conclusions-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.conclusions-details {
+    display: flex;
+    flex-direction: column;
+    width: 65%;
+}
+
+.conclusions-details .actividad {
+    margin-bottom: 0;
+}
+
+.conclusions-names {
+    width: 35%;
+    text-align: right;
+}
+
+.conclusions-names div {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+/* Estilos para la interfaz de edición (simple) */
+.controls {
+    margin-bottom: 20px;
+    padding: 10px;
+    border: 1px dashed #007bff;
+    background-color:rgb(198, 226, 233);
+        display: flex;
+    justify-content: space-between;
+}
+
+@media (max-width: 480px) {
+    .controls {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+.controls label,
+.controls input,
+.controls select,
+.controls button {
+    margin-right: 10px;
+    margin-bottom: 5px;
+}
+
+/* --- Estilos para el Formulario de Edición Completo --- */
+#edit-program-form fieldset {
+    border: 1px solid #ddd;
+    border-radius: var(--border-radius);
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+#edit-program-form legend {
+    font-weight: bold;
+    color: var(--primary-color);
+    padding: 0 10px;
+}
+
+.form-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+
+
+#edit-program-form label {
+    display: block;
+    font-size: 0.9em;
+    /* margin-bottom: 5px; */
+    /* Eliminado para compactar el formulario de informe */
+    font-weight: 500;
+    color: var(--text-secondary-color);
+}
+
+#edit-program-form input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.add-field-btn {
+    margin-top: 10px;
+}
+
+/* --- Estilos para la Vista de Gestión de Integrantes --- */
+.member-manager-container {
+    width: 100%;
+    max-width: 100%;
+    background-color: var(--card-background);
+    padding: 20px;
+    border: 1px solid #ccc;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    margin: 0 auto;
+}
+
+.member-manager-container h2 {
+    color: var(--primary-color);
+}
+
+#add-member-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+#add-member-form input {
+    flex-grow: 1;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius);
+}
+
+#member-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.member-item {
+    background-color: var(--background-color);
+    border: 1px solid #ddd;
+    border-radius: var(--border-radius);
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.member-item:last-child {
+    border-bottom: none;
+}
+
+.member-item button {
+    background-color: #dc3545;
+}
+
+/* --- Estilos para el Formulario de Privilegios --- */
+#add-member-form {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+#privileges-fieldset {
+    border: 1px solid #ddd;
+    border-radius: var(--border-radius);
+    padding: 15px;
+    margin-top: 10px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#privileges-fieldset legend {
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.privileges-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+/* --- Estilos para el Formulario de Privilegios --- */
+#add-member-form {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+#privileges-fieldset {
+    border: 1px solid #ddd;
+    border-radius: var(--border-radius);
+    padding: 15px;
+    margin-top: 10px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#privileges-fieldset legend {
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.privileges-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+/* --- Estilos para la Vista de Estadísticas --- */
+.stats-container {
+    width: 100%;
+    max-width: 100%;
+    background-color: var(--card-background);
+    padding: 20px;
+    border: 1px solid #ccc;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    margin: 0 auto;
+}
+
+.stats-container h2 {
+    color: var(--primary-color);
+}
+
+.stats-item {
+    display: flex;
+    justify-content: space-between;
+}
+
+/* --- Estilos para la Semana de Asamblea --- */
+.assembly-notice {
+    position: relative;
+    /* Para posicionar el menú de acciones */
+    text-align: center;
+    padding: 50px 20px;
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #dc3545;
+    /* Rojo */
+    border: 2px dashed #dc3545;
+    border-radius: var(--border-radius);
+}
+
+/* Deshabilita los fieldsets cuando es asamblea */
+#edit-program-form.is-assembly fieldset:not(:first-of-type),
+#edit-program-form.is-assembly .add-field-btn {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+
+/* --- Colores para las Secciones del Programa --- */
+.parte-titulo {
+    padding: 5px 10px;
+    margin: 15px -10px 10px -10px;
+    /* Se extiende a los bordes del contenedor */
+    color: white;
+    border-radius: 3px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.seccion-tesoros {
+    background-color: #adb5bd;
+    /* Gris claro */
+    color: #212529;
+    /* Texto oscuro para contraste */
+}
+
+.seccion-seamos {
+    background-color: #ffc107;
+    /* Amarillo mostaza */
+    color: #343a40;
+    /* Texto oscuro para contraste */
+}
+
+.seccion-vida {
+    background-color: #8B0000;
+    /* Rojo bordó */
+}
+
+/* --- Colores para las Leyendas del Formulario de Edición --- */
+.fieldset-tesoros legend,
+.fieldset-seamos legend,
+.fieldset-vida legend {
+    padding: 5px 15px;
+    border-radius: 3px;
+    color: white;
+    width: calc(100% - 30px);
+    /* Ocupa todo el ancho menos el padding */
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.fieldset-tesoros legend {
+    background-color: #adb5bd;
+    /* Gris claro */
+    color: #212529;
+}
+
+.fieldset-seamos legend {
+    background-color: #ffc107;
+    /* Amarillo mostaza */
+    color: #343a40;
+}
+
+.fieldset-vida legend {
+    background-color: #8B0000;
+    /* Rojo bordó */
+}
+
+/* --- Estilos para el Menú Desplegable de Acciones --- */
+.actions-dropdown {
+    position: relative;
+    /* Contenedor para el menú */
+}
+
+.actions-dropdown-toggle {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.actions-dropdown-toggle:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.actions-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background-color: var(--card-background);
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    z-index: 10;
+    min-width: 120px;
+    padding: 8px 0;
+    border: 1px solid #eee;
+}
+
+.actions-dropdown-item {
+    display: block;
+    padding: 8px 16px;
+    color: var(--text-color);
+    text-decoration: none;
+    font-size: 0.9em;
+}
+
+.actions-dropdown-item:hover {
+    background-color: var(--background-color);
+}
+
+/* --- Estilos para el Toggle Switch de Asamblea --- */
+.switch-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.switch-label {
+    font-weight: 500;
+    color: var(--text-secondary-color);
+    font-size: 0.9em;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 28px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 28px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked+.slider {
+    background-color: var(--primary-color);
+}
+
+input:checked+.slider:before {
+    transform: translateX(22px);
+}
+
+/* --- Estilos para el Modal de Soporte --- */
+.support-action {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: var(--border-radius);
+}
+
+/* --- Estilos para el Modal de Edición de Perfil --- */
+.profile-editor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.profile-avatar-label {
+    position: relative;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.profile-avatar-preview {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--primary-color);
+    display: block;
+}
+
+.avatar-edit-icon {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background-color: var(--card-background);
+    border-radius: 50%;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--box-shadow);
+}
+
+.avatar-edit-icon .material-icons {
+    color: var(--primary-color);
+    font-size: 20px;
+}
+
+/* --- Estilos para el Campo de Búsqueda --- */
+.sidebar-search-input {
+    background-color: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-color);
+    font-size: 0.9rem;
+    font-family: inherit;
+    width: 100%;
+    padding: 4px 0;
+}
+
+.sidebar-search-input::placeholder {
+    color: var(--text-light);
+}
+
+/* --- Estilos para la Vista de Eventos/Tareas --- */
+.events-container {
+    width: 100%;
+    max-width: 100%;
+    background-color: var(--card-background);
+    padding: 20px;
+    border: 1px solid #ccc;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    margin: 0 auto;
+}
+
+.events-container h2 {
+    color: var(--primary-color);
+}
+
+#add-event-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+#add-event-form input[type="text"] {
+    flex: 2 1 300px;
+    /* Grow more */
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius);
+}
+
+#add-event-form input[type="date"] {
+    flex: 1 1 150px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius);
+}
+
+#event-list {
+    padding: 0;
+    list-style: none;
+}
+
+.event-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+/* --- Estilos para la Vista de Eventos/Tareas --- */
+.events-container {
+    width: 100%;
+    max-width: 100%;
+    background-color: var(--card-background);
+    padding: 20px;
+    border: 1px solid #ccc;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    margin: 0 auto;
+}
+
+.events-container h2 {
+    color: var(--primary-color);
+}
+
+#add-event-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+#add-event-form input[type="text"] {
+    flex: 2 1 300px;
+    /* Grow more */
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius);
+}
+
+#add-event-form input[type="date"] {
+    flex: 1 1 150px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius);
+}
+
+.setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.collapsible-header {
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: var(--border-radius);
+}
+
+.privileges-grid-container {
+    border: 1px solid #ddd;
+    border-top: none;
+    padding: 15px;
+}
+
+#event-list {
+    padding: 0;
+    list-style: none;
+}
+
+.event-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+/* --- Estilos para Salidas de Predicación --- */
+.preaching-outing-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 15px;
+    border: 1px solid #e0e0e0;
+    border-radius: var(--border-radius);
+    margin-bottom: 15px;
+    position: relative;
+}
+
+.preaching-outing-item {
+    border-top: 1px solid #eee;
+    padding-top: 10px;
+}
+
+/* --- Estilos Mejorados para Salidas de Predicación --- */
+.preaching-card-header {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+    color: white;
+    padding: 20px;
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+    margin: -10px -10px 10px -10px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+}
+
+.preaching-card-header h2 {
+    margin: 0;
+    font-size: 1.5em;
+}
+
+.preaching-card-header p {
+    margin: 5px 0 0;
+    opacity: 0.9;
+    font-size: 1.1em;
+}
+
+/* --- Estilos para la tabla de Salidas de Predicación --- */
+.preaching-grid { /* Contenedor principal de la tabla */
+    display: flex;
+    flex-direction: column; /* Apila las filas verticalmente */
+    padding: 10px 0;
+}
+
+.preaching-grid .grid-header {
+    font-weight: bold;
+    color: var(--primary-color);
+    border-bottom: 2px solid var(--primary-color);
+}
+
+.preaching-grid .grid-header > div { /* Celdas del encabezado */
+    font-weight: bold;
+    color: #17a2b8; /* Color cian para predicación */
+    border-bottom: 2px solid #17a2b8;
+}
+
+body.dark-mode .preaching-grid>div {
+    border-bottom-color: #333;
+}
+
+/* --- Estilos para la Vista de Selección Principal --- */
+.selection-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.selection-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* --- Estilos para el Creador de Salidas de Predicación --- */
+.preaching-creator-form .form-group {
+    margin-bottom: 15px;
+}
+
+.preaching-creator-form .form-group label {
+    font-weight: 500;
+    color: var(--text-secondary-color);
+}
+
+.preaching-creator-form .form-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius);
+    box-sizing: border-box;
+}
+
+.preaching-creator-form .preaching-outing-group {
+    border: 1px solid #e0e0e0;
+    border-radius: var(--border-radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    position: relative;
+}
+
+/* --- Estilos para el Creador de AV y Acomodadores --- */
+.assignment-creator-form .assignment-group {
+    border: 1px solid #e0e0e0;
+    border-radius: var(--border-radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    position: relative;
+}
+
+/* --- Estilos para la tabla de Audio/Video --- */
+
+.av-grid .grid-header {
+    font-weight: bold;
+    color: #6f42c1;lor: #333;
+}
+
+.attendant-assignment-grid .form-group {
+    margin-bottom: 0;
+}
+
+.attendant-grid .grid-header {
+    font-weight: bold;
+    color: #fd7e14;
+    /* Un color naranja para Acomodadores */
+    border-bottom: 2px solid #fd7e14;
+}
+
+/* --- Estilos para la tabla de Acomodadores --- */
+.attendant-grid {
+    /* Contenedor principal de la tabla */
+    display: flex;
+    flex-direction: column;
+    /* Apila las filas verticalmente */
+    padding: 10px 0;
+}
+
+.grid-row {
+    /* Cada fila de la tabla */
+    display: flex;
+    border-bottom: 1px solid #eee;
+}
+
+.grid-row>div {
+    /* Cada celda de la tabla */
+    flex: 1;
+    /* Hace que todas las celdas tengan el mismo ancho */
+    padding: 8px;
+    font-size: 0.9em;
+    word-wrap: break-word;
+    /* El texto se ajusta si es muy largo */
+}
+
+.attendant-grid .grid-header>div {
+    /* Celdas del encabezado */
+    font-weight: bold;
+    color: #fd7e14;
+    /* Un color naranja para Acomodadores */
+    border-bottom: 2px solid #fd7e14;
+}
+
+.mic-inputs {
+    display: flex;
+    gap: 10px;
+}
+
+.av-assignment-grid .form-group {
+    margin-bottom: 0;
+}
+
+.attendant-assignment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+/* --- Estilos para la lista de personal capacitado --- */
+.eligible-members-section {
+    padding: 0 10px 10px 10px;
+}
+
+.eligible-members-list {
+    list-style: none;
+    padding: 0;
+    columns: 2;
+    /* Muestra la lista en dos columnas si hay espacio */
+    gap: 20px;
+}
+
+.assignment-group .remove-assignment-btn i {
+    pointer-events: none;
+    /* Evita que el ícono intercepte el clic del botón */
+}
+
+/* --- Estilos para la selección de grupos de limpieza --- */
+.group-selection-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 15px;
+}
+
+.group-select-btn {
+    padding: 20px 10px;
+    border: 2px solid transparent;
+    border-radius: var(--border-radius);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.group-select-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--box-shadow);
+}
+
+.group-select-btn.active {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 10px var(--primary-color);
+}
+
+/* Colores para los botones de grupo */
+.color-1 {
+    background-color: #17a2b8;
+}
+
+/* Cian */
+.color-2 {
+    background-color: #28a745;
+}
+
+/* Verde */
+.color-3 {
+    background-color: #ffc107;
+    color: #333;
+    text-shadow: none;
+}
+
+/* Amarillo */
+.color-4 {
+    background-color: #fd7e14;
+}
+
+/* Naranja */
+.color-5 {
+    background-color: #6f42c1;
+}
+
+/* Morado */
+.color-6 {
+    background-color: #dc3545;
+}
+
+/* Rojo */
+
+body.dark-mode .group-select-btn.active {
+    border-color: #fff;
+}
+
+.modal-actions[style*="background: transparent"] {
+    background: transparent !important;
+}
+
+/* --- Estilos para Alerta Flotante de Limpieza --- */
+.floating-alert {
+    position: fixed;
+    bottom: 30px;
+    left: 30px;
+    background-color: #d1e7ff;
+    /* Color de fondo más fuerte */
+    color: #0a58ca;
+    /* Color de texto más fuerte */
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    z-index: 900;
+    padding: 15px;
+    max-width: 300px;
+    border-left: 5px solid #0a58ca;
+    cursor: pointer;
+    transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+    animation: slideInUp 0.5s ease-out;
+}
+
+.floating-alert:hover {
+    transform: translateY(-5px);
+}
+
+#cleaning-alert-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    color: #0a58ca;
+    margin-bottom: 5px;
+}
+
+.close-alert-btn {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    background: none;
+    border: none;
+    font-size: 1.5em;
+    color: var(--text-light);
+    cursor: pointer;
+}
+
+.member-list-modal {
+    max-height: 40vh;
+    overflow-y: auto;
+    text-align: left;
+    padding: 0 10px;
+}
+
+/* --- Ajustes para pantallas pequeñas (como iPhone Mini) --- */
+@media (max-width: 380px) {
+    .modal-overlay {
+        align-items: flex-start;
+        /* Sube el modal para dar espacio al teclado */
+        padding-top: 10vh;
+        /* Añade un margen superior para que no quede pegado arriba */
+    }
+
+    .modal-content {
+        padding: 20px;
+        /* Reduce el padding interno del modal */
+    }
+
+    .modal-content h2 {
+        font-size: 1.5em;
+        /* Reduce el tamaño del título */
+    }
+
+    .floating-alert {
+        left: 15px;
+        right: 15px;
+        bottom: 15px;
+        max-width: none;
+    }
+}
+
+/* --- Estilos para tablas responsivas sin scroll (estilo Excel) --- */
+@media (max-width: 767px) {
+
+    /* Permitimos que el texto largo se divida en varias líneas */
+    .av-grid>div,
+    .grid-row>div {
+        word-wrap: break-word;
+        hyphens: auto;
+        font-size: 0.85em;
+        /* Reducimos un poco la fuente para que quepa mejor */
+        padding: 8px 4px;
+        /* Menos padding horizontal en móvil */
+    }
+}
+
+@keyframes slideInUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* --- Estilos para la vista de Grupos de la Congregación como tarjetas --- */
+#congregation-groups-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    /* Espacio entre las tarjetas de grupo */
+    justify-content: center;
+    /* Centra las tarjetas horizontalmente */ /* Centra las tarjetas horizontalmente */
+    padding: 10px;
+    /* Relleno alrededor del contenedor de tarjetas */
+}
+
+/* Estilos para cada tarjeta de grupo individual */
+#congregation-groups-list .assignment-group {
+    /* Calcula el ancho para 3 tarjetas por fila, restando el espacio del gap */
+    flex: 0 0 calc(33.333% - 20px);
+    min-width: 280px;
+    /* Ancho mínimo para que las tarjetas no se hagan demasiado pequeñas */
+    max-width: 350px;
+    /* Ancho máximo para evitar que se estiren demasiado en pantallas grandes */
+    background-color: var(--card-background);
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    padding: 20px;
+    position: relative;
+    /* Necesario para posicionar el botón de eliminar */
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+#congregation-groups-list .assignment-group:hover {
+    transform: translateY(-5px);
+    /* Efecto de elevación al pasar el ratón */
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Ajustes para pantallas medianas (ej. tablets) */
+@media (max-width: 1024px) {
+    #congregation-groups-list .assignment-group {
+        /* Dos tarjetas por fila */
+        flex: 0 0 calc(50% - 20px);
+    }
+}
+
+/* Ajustes para pantallas pequeñas (ej. móviles) */
+@media (max-width: 768px) {
+    #congregation-groups-list .assignment-group {
+        /* Una tarjeta por fila */
+        flex: 1 1 100%;
+    }
+}
+
+/* Ajustes para el botón de eliminar dentro de la tarjeta de grupo */
+#congregation-groups-list .assignment-group .delete-group-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: #dc3545;
+    /* Color rojo para eliminar */
+    cursor: pointer;
+    font-size: 1.5em;
+    padding: 0;
+    line-height: 1;
+}
+
+#congregation-groups-list .assignment-group .delete-group-btn:hover {
+    color: #c82333;
+    /* Rojo más oscuro al pasar el ratón */
+}
+
+/* Ajustes para el selector y botón de añadir miembro dentro de la tarjeta */
+#congregation-groups-list .assignment-group .add-member-to-group-select,
+#congregation-groups-list .assignment-group .add-member-to-group-btn {
+    margin-top: 10px;
+}
+
+/* --- Estilos para la lista de miembros y nombramientos en los grupos --- */
+.group-member-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.group-member-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--background-color);
+}
+
+.group-member-item:last-child {
+    border-bottom: none;
+}
+
+/* Estilos para resaltar Superintendente y Auxiliar */
+.group-member-item.is-superintendent {
+    background-color: #eaf3ff;
+    /* Azul claro */
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+.group-member-item.is-auxiliary {
+    background-color: #e8f5e9;
+    /* Verde claro */
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.member-name-display {
+    font-weight: 500;
+}
+
+.member-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.group-member-item .actions-dropdown {
+    position: relative;
+    /* Asegura que el menú se posicione correctamente */
+}
+
+
+.appointment-badges {
+    display: flex;
+    gap: 5px;
+}
+
+.appointment-badge {
+    font-size: 0.7em;
+    font-weight: bold;
+    padding: 3px 6px;
+    border-radius: 4px;
+    color: white;
+    background-color: #ccc;
+    /* Color por defecto para nombramientos inactivos */
+    opacity: 0.6;
+    transition: opacity 0.2s, background-color 0.2s;
+}
+
+.appointment-badge.editable {
+    cursor: pointer;
+}
+
+.appointment-badge.editable:hover {
+    opacity: 1;
+}
+
+.appointment-badge.active {
+    opacity: 1;
+}
+
+.role-a.active {
+    background-color: #6f42c1;
+}
+
+/* Morado para Anciano */
+.role-sm.active {
+    background-color: #007bff;
+}
+
+/* Azul para Siervo Ministerial */
+.role-pr.active {
+    background-color: #28a745;
+}
+
+/* Verde para Precursor Regular */
+
+/* Estilos para los nuevos botones de asignar rol (Sup. y Aux.) */
+.role-assign-btn {
+    font-size: 0.7em;
+    font-weight: bold;
+    padding: 3px 6px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    background-color: var(--background-color);
+    color: var(--text-light);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.role-assign-btn:hover {
+    border-color: var(--primary-color);
+    background-color: var(--primary-color);
+    color: white;
+    transform: scale(1.1);
+}
+
+/* --- Estilos para el Filtro de Grupos de Congregación --- */
+.filter-btn {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    background-color: var(--card-background);
+    color: var(--text-color);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+    font-weight: 500;
+}
+
+.filter-btn:hover {
+    background-color: var(--background-color);
+}
+
+.filter-btn.active {
+    border-color: var(--primary-color);
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* Colores específicos para los botones de filtro de roles */
+.filter-btn.role-a.active {
+    background-color: #6f42c1;
+    border-color: #6f42c1;
+}
+
+.filter-btn.role-sm.active {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.filter-btn.role-pr.active {
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+/* Estilos para resaltar los resultados del filtro */
+.group-member-item.filtered-out {
+    display: none;
+    /* Oculta los miembros que no coinciden */
+}
+
+/* Estilo para las tarjetas de grupo que no tienen coincidencias */
+.assignment-group.has-no-matches {
+    opacity: 0.4;
+    transition: opacity 0.3s ease-in-out;
+}
+
+.assignment-group.has-no-matches .group-member-item {
+    display: list-item;
+    /* Muestra todos los miembros en tarjetas atenuadas */
+    opacity: 0.6;
+}
+
+/* --- Estilos para los Resultados de Búsqueda de Grupos --- */
+#group-search-results {
+    margin-top: 20px;
+    border-top: 1px solid #eee;
+    padding-top: 20px;
+}
+
+.search-result-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background-color: var(--background-color);
+    border-radius: var(--border-radius);
+    margin-bottom: 10px;
+}
+
+.result-member-name {
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.result-group-name {
+    font-size: 0.9em;
+    color: var(--text-light);
+    background-color: var(--card-background);
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.no-results-message {
+    text-align: center;
+    color: var(--text-light);
+    padding: 20px;
+}
+
+/* --- Estilos para los Contadores de Roles --- */
+.role-counter {
+    font-size: 0.9em;
+    color: var(--text-light);
+    font-weight: 500;
+}
+
+.role-counter strong {
+    font-size: 1.1em;
+    color: var(--text-color);
+    margin-left: 4px;
+}
+
+/* Estilo para el contador total de publicadores */
+.total-publishers {
+    padding: 5px 10px;
+    background-color: var(--background-color);
+    border-radius: var(--border-radius);
+}
+
+/* --- Estilos para el Contador de Limpieza --- */
+.countdown-label {
+    font-size: 0.9em;
+    color: var(--text-light);
+    margin: 0 0 5px 0;
+}
+
+#cleaning-countdown {
+    font-size: 1.3em;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+/* --- Estilos para el Banner de Próximo Evento --- */
+#upcoming-event-banner {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background-color: #d1e7ff;
+    /* Fondo azul más fuerte */
+    color: #0a58ca;
+    /* Texto azul más fuerte */
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: var(--border-radius);
+    border-left: 5px solid #0a58ca;
+}
+
+body.dark-mode #upcoming-event-banner {
+    background-color: #21354a;
+    /* Fondo azul oscuro más saturado */
+    color: #a9d7f8;
+    /* Texto más brillante */
+    border-left-color: #5a9bd5;
+}
+
+/* --- Estilos para el Banner de Recordatorio de Publicadores --- */
+#new-publisher-reminder-banner {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background-color: #fff3cd; /* Amarillo claro de advertencia */
+    color: #856404; /* Texto oscuro para contraste */
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: var(--border-radius);
+    border-left: 5px solid #ffc107; /* Borde amarillo más oscuro */
+}
+
+body.dark-mode #new-publisher-reminder-banner {
+    background-color: #4d3c0c; /* Fondo amarillo oscuro */
+    color: #ffeca9; /* Texto amarillo claro */
+    border-left-color: #ffc107;
+}
+
+#new-publisher-reminder-banner .material-icons {
+    font-size: 28px;
+}
+
+.banner-action-btn {
+    margin-left: auto; /* Empuja el botón a la derecha */
+    padding: 8px 12px;
+    background-color: rgba(0, 0, 0, 0.05);
+    border: 1px solid #ffc107;
+    color: #856404;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-weight: bold;
+    white-space: nowrap;
+    transition: background-color 0.2s;
+}
+
+#upcoming-event-banner .material-icons {
+    font-size: 28px;
+}
+
+.event-banner-content {
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Estilos para el Loader de la Aplicación --- */
+#app-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--background-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    transition: opacity 0.5s ease;
+}
+
+.spinner {
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border-left-color: var(--primary-color);
+    animation: spin 1s ease infinite;
+}
+
+body.dark-mode .spinner {
+    border-left-color: var(--primary-color);
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* --- Estilos Mejorados para el Modal de Informe --- */
+.report-modal-content {
+    max-width: 420px;
+    /* Un poco más de espacio para los nuevos estilos */
+    padding: 0;
+    /* Quitamos el padding general para controlar el del header y body por separado */
+}
+
+.report-modal-content .modal-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 12px 20px;
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+}
+
+.report-modal-content .modal-header h2 {
+    color: white;
+    font-size: 1.2em;
+    margin: 0;
+}
+
+.report-modal-content .modal-body {
+    padding: 20px 25px;
+    /* Reducimos el padding vertical */
+}
+
+#send-report-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    /* Hacemos el formulario todavía más compacto */
+    text-align: left;
+}
+
+.report-fieldset {
+    border: 1px solid #ddd;
+    border-radius: var(--border-radius);
+    padding: 12px 15px;
+    /* Reducimos el padding vertical del fieldset */
+    margin: 0;
+    background-color: #f8f9fa;
+    /* Fondo sutil para agrupar */
+    transition: background-color 0.3s;
+}
+
+body.dark-mode .report-fieldset {
+    border-color: #444;
+    background-color: #2a2a2a;
+}
+
+body.dark-mode #send-report-form input:focus,
+body.dark-mode #send-report-form textarea:focus {
+    border-color: var(--primary-color);
+}
+
+.report-fieldset legend,
+#send-report-form label {
+    font-weight: bold;
+    color: var(--primary-color);
+    font-size: 0.9em;
+    margin-bottom: 5px;
+    /* Reducimos el margen inferior para compactar */
+}
+
+.pioneer-options {
+    display: flex;
+    gap: 15px;
+    padding-top: 5px;
+    /* Quitamos el padding superior para compactar */
+}
+
+.report-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+/* --- Estilos para Checkbox y Radio personalizados --- */
+.report-option input[type="checkbox"],
+.report-option input[type="radio"] {
+    opacity: 0;
+    /* Ocultamos el input original */
+    position: absolute;
+}
+
+.report-option label {
+    position: relative;
+    padding-left: 28px;
+    /* Espacio para el control personalizado */
+    cursor: pointer;
+    font-weight: normal;
+    /* Quitamos el bold de los labels de opciones */
+    color: var(--text-color);
+    font-size: 1em;
+    margin-bottom: 0;
+}
+
+.report-option label::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    border: 2px solid #bbb;
+    background: var(--card-background);
+    transition: all 0.2s;
+}
+
+/* Estilo para el checkbox */
+.report-option input[type="checkbox"]+label::before {
+    border-radius: 4px;
+}
+
+/* Estilo para el radio button */
+.report-option input[type="radio"]+label::before {
+    border-radius: 50%;
+}
+
+/* Estilo cuando está seleccionado */
+.report-option input:checked+label::before {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.report-option input:checked+label::after {
+    content: '✔';
+    position: absolute;
+    left: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+#report-notes {
+    resize: vertical;
+    /* Permite al usuario ajustar la altura */
+    min-height: 40px;
+    /* Altura inicial más pequeña */
+}
+
+/* Nueva fila para agrupar campos horizontalmente */
+.report-form-row {
+    display: flex;
+    gap: 15px;
+    align-items: start;
+}
+
+/* --- Estilos para la Vista de Gestionar Informes --- */
+.report-month-group {
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-radius: var(--border-radius);
+    background-color: var(--background-color);
+}
+
+body.dark-mode .report-month-group {
+    border-color: #444;
+}
+
+.report-month-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    font-weight: bold;
+    cursor: pointer;
+    background-color: var(--card-background);
+    border-radius: var(--border-radius);
+}
+
+.report-month-header:hover {
+    background-color: var(--background-color);
+}
+
+.report-count-badge {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.8em;
+}
+
+.report-month-content {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.report-item {
+    background-color: var(--card-background);
+    border-radius: var(--border-radius);
+    padding: 12px;
+    border-left: 4px solid var(--primary-color);
+}
+
+.report-item-missing {
+    border-left-color: #dc3545;
+    /* Rojo para informes faltantes */
+    background-color: #fff0f1;
+    color: #721c24;
+}
+
+.report-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    color: var(--text-light);
+}
+
+.report-item p {
+    margin: 4px 0;
+}
+
+.fieldset-divider {
+    border: none;
+    border-top: 1px solid #ddd;
+    margin: 8px 0;
+}
+
+body.dark-mode .fieldset-divider {
+    border-top-color: #444;
+}
+
+.pioneer-options-label {
+    font-size: 0.9em;
+    color: var(--text-secondary-color);
+    margin-bottom: 4px;
+}
+
+/* --- Estilos para el Contenedor del Spinner de Carga --- */
+.spinner-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 50px;
+    width: 100%;
+    min-height: 300px;
+    /* Altura mínima para asegurar el centrado vertical */
+}
+
+/* --- Estilos Responsivos para Gestionar Usuarios --- */
+.add-user-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.add-user-form fieldset {
+    border: 1px solid #ddd;
+    border-radius: var(--border-radius);
+    padding: 20px; /* Aumentar padding */
+    background-color: var(--card-background); /* Usar color de tarjeta para más contraste */
+    margin: 0; /* Asegurarse de que no tenga márgenes extra */
+    box-shadow: var(--box-shadow); /* Añadir una sombra sutil */
+    margin-bottom: 20px; /* Separar del siguiente elemento */
+}
+
+body.dark-mode .add-user-form fieldset {
+    border-color: #444;
+}
+
+.add-user-form legend {
+    font-weight: bold;
+    color: var(--primary-color);
+    padding: 0 15px; /* Más padding para la leyenda */
+    font-size: 1.1em;
+}
+
+.add-user-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+/* En pantallas pequeñas, los campos se apilan */
+@media (max-width: 480px) {
+    .add-user-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* Hacer que los botones de acción del formulario se apilen en pantallas pequeñas */
+@media (max-width: 480px) {
+    #add-user-form .modal-actions {
+        flex-direction: column;
+    }
+
+    #add-user-form .modal-actions>button {
+        width: 100%;
+    }
+}
+
+/* Hacer que los botones de acción de cada usuario se apilen en pantallas pequeñas */
+@media (max-width: 400px) {
+    .member-item .nav-button {
+        width: 100%;
+        text-align: center;
+        margin-bottom: 5px;
+    }
+}
+
+/* --- Estilos para detalles de Precursor Regular --- */
+.regular-pioneer-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+/* En pantallas pequeñas, los campos se apilan */
+@media (max-width: 480px) {
+    .regular-pioneer-details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --- Estilos para Notificación Toast --- */
+.toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #28a745; /* Verde éxito */
+    color: white;
+    padding: 16px 24px;
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    opacity: 0;
+    transition: opacity 0.5s, transform 0.5s;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    animation: fadeInToast 0.5s forwards;
+}
+
+.toast.hidden {
+    display: none;
+}
+
+.toast-icon .material-icons {
+    font-size: 28px;
+}
+
+.toast-message {
+    font-weight: 500;
+    font-size: 1.1em;
+}
+
+@keyframes fadeInToast {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
