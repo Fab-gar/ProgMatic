@@ -207,12 +207,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const appRoles = [
         { value: 'viewer', label: 'Lector' },
+        { value: 'report_manager', label: 'Encargado de Informes' },
+        { value: 'attendance_manager', label: 'Encargado Asistencia' },
         { value: 'preaching_manager', label: 'Encargado Predicación' },
         { value: 'av_attendant_manager', label: 'Encargado A/V y Acomodadores' },
         { value: 'meeting_manager', label: 'Encargado Reuniones' },
         { value: 'cleaning_manager', label: 'Encargado Limpieza' },
         { value: 'admin', label: 'Administrador' }
     ];
+
+    // Rellenar el selector de roles del formulario "Añadir Nuevo Usuario" desde appRoles
+    const newUserRoleSelect = document.getElementById('new-user-role');
+    if (newUserRoleSelect) {
+        newUserRoleSelect.innerHTML = appRoles.map(r => `<option value="${r.value}">${r.label}</option>`).join('');
+    }
 
     // Función para la rotación automática de la limpieza
     async function updateCleaningScheduleAutomatically() {
@@ -353,7 +361,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const canEditAvAttendants = () => ['admin', 'av_attendant_manager'].includes(sessionStorage.getItem('loggedInUserRole'));
     const canEditPreaching = () => ['admin', 'preaching_manager'].includes(sessionStorage.getItem('loggedInUserRole'));
     const canEditPrograms = () => isAdmin(); // Solo los admins pueden editar programas generales
-    const canManageMembers = () => ['admin', 'meeting_manager'].includes(sessionStorage.getItem('loggedInUserRole')); // Admin y editor de reuniones pueden gestionar miembros y grupos
+    const canManageMembers = () => ['admin', 'meeting_manager', 'report_manager'].includes(sessionStorage.getItem('loggedInUserRole')); // Admin, editor de reuniones y encargado de informes pueden gestionar miembros y grupos
+    const canManageReports = () => ['admin', 'report_manager'].includes(sessionStorage.getItem('loggedInUserRole')); // Solo admin y encargado de informes
 
     function updateUIForLoginState() {
         const loggedInDNI = sessionStorage.getItem('loggedInUserDNI');
@@ -371,7 +380,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             viewEventsBtn.style.display = isAdmin() ? '' : 'none'; // "Ver Eventos" solo para admin
             cleaningScheduleBtn.style.display = canEditCleaning() ? '' : 'none'; // "Limpieza" para quien pueda editarla
             supportBtn.style.display = isAdmin() ? '' : 'none'; // Solo admin
-        manageReportsBtn.style.display = isAdmin() ? '' : 'none'; // Solo admin puede gestionar informes
+        manageReportsBtn.style.display = canManageReports() ? '' : 'none'; // Admin y encargado de informes
         manageUsersBtn.style.display = isAdmin() ? '' : 'none'; // Solo admin puede gestionar usuarios
             editProfileBtn.style.display = ''; // Todos los logueados pueden editar su perfil
         } else {
@@ -404,8 +413,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     async function applyDarkMode(isDark) {
         // Usar las URLs de Firebase si existen, si no, usar las locales como respaldo.
-        const lightLogo = 'https://icongr.am/material/calendar-check.svg?color=2c5d87';
-        const darkLogo = 'https://icongr.am/material/calendar-check.svg?color=5a9bd5';
+        const lightLogo = 'logo.svg';
+        const darkLogo = 'logo-oscuro.svg';
 
         if (isDark) {
             document.body.classList.add('dark-mode');
@@ -1535,21 +1544,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         lastViewFunction = () => showPreachingOutingEditor(data); // Actualizar la última vista activa, capturando los datos
         document.body.classList.add('editor-active');
         scheduleContainer.innerHTML = `
-            <div class="events-container preaching-creator-form">
-                <div class="controls">
-                    <button id="back-to-cards-btn" class="back-button"><i class="material-icons">arrow_back</i>Volver a la Lista</button>
+            <div class="events-container preaching-creator-form pc-view">
+                <div class="pc-card pc-prc">
+                    ${buildProgramHeaderHtml('campaign', 'Editar Programa de Salidas')}
+                    <div class="pc-body">
+                        <form id="add-preaching-form" data-original-key="${data.id}">
+                            ${buildPreachingFormInnerHtml({
+                                titleId: 'preaching-week-title',
+                                titleValue: data.title,
+                                containerId: 'preaching-outings-container',
+                                addBtnId: 'add-outing-btn',
+                                submitLabel: 'Guardar Cambios'
+                            })}
+                        </form>
+                    </div>
                 </div>
-                <h2>Editar Programa de Salidas</h2>
-                <form id="add-preaching-form" data-original-key="${data.id}">
-                    <fieldset style="border: none; padding: 0; margin-bottom: 20px;">
-                        <label for="preaching-week-title">Título del Programa de Salidas:</label>
-                        <input type="text" id="preaching-week-title" value="${data.title}" required>
-                    </fieldset>
-                    <div id="preaching-outings-container"></div>
-                    <button type="button" id="add-outing-btn" class="add-field-btn">Añadir Salida</button>
-                    <hr style="margin: 20px 0;">
-                    <button type="submit" class="nav-button">Guardar Cambios</button>
-                </form>
             </div>
         `;
         document.getElementById('back-to-cards-btn').addEventListener('click', () => renderSchedules('preaching'));
@@ -1564,23 +1573,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         lastViewFunction = showPreachingOutingCreator; // Actualizar la última vista activa
         document.body.classList.add('editor-active');
         scheduleContainer.innerHTML = `
-            <div class="events-container preaching-creator-form"> <!-- Usamos una clase específica para el formulario -->
-                <div class="controls">
-                    <button id="back-to-cards-btn" class="back-button"><i class="material-icons">arrow_back</i>Volver a la Lista</button>
+            <div class="events-container preaching-creator-form pc-view">
+                <div class="pc-card pc-prc">
+                    ${buildProgramHeaderHtml('campaign', 'Crear Programa de Salidas Semanal')}
+                    <div class="pc-body">
+                        <form id="add-preaching-form">
+                            ${buildPreachingFormInnerHtml({
+                                titleId: 'preaching-week-title',
+                                containerId: 'preaching-outings-container',
+                                addBtnId: 'add-outing-btn',
+                                submitLabel: 'Guardar Programa de Salidas'
+                            })}
+                        </form>
+                    </div>
                 </div>
-                <h2>Crear Programa de Salidas Semanal</h2>
-                <form id="add-preaching-form">
-                    <fieldset style="border: none; padding: 0; margin-bottom: 20px;">
-                        <label for="preaching-week-title">Título del Programa de Salidas:</label>
-                        <input type="text" id="preaching-week-title" placeholder="Ej: Salidas del 1 al 7 de Septiembre" required>
-                    </fieldset>
-                    
-                    <div id="preaching-outings-container"></div>
-
-                    <button type="button" id="add-outing-btn" class="add-field-btn">Añadir Salida</button>
-                    <hr style="margin: 20px 0;">
-                    <button type="submit" class="nav-button">Guardar Programa de Salidas</button>
-                </form>
             </div>
         `;
         document.getElementById('back-to-cards-btn').addEventListener('click', showCardView);
@@ -1592,14 +1598,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     function addPreachingOutingField(outing = {}) {
         const container = document.getElementById('preaching-outings-container');
         const group = document.createElement('div');
-        group.className = 'preaching-outing-group';
+        group.className = 'preaching-outing-group pc-group';
         group.innerHTML = `
-            <div class="form-group"><label for="outing-date">Fecha:</label><input type="date" class="outing-date" value="${outing.date || ''}" required></div>
-            <div class="form-group"><label for="outing-time">Hora:</label><input type="time" class="outing-time" value="${outing.time || ''}" required></div>
-            <div class="form-group"><label for="outing-location">Punto de Encuentro:</label><input type="text" class="outing-location" value="${outing.location || ''}" required></div>
-            <div class="form-group"><label for="outing-leaders">Encargados:</label><input type="text" class="outing-leaders" value="${outing.leaders || ''}" required></div>
-            <div class="form-group"><label for="outing-territory">N° Territorio:</label><input type="text" class="outing-territory" value="${outing.territory || ''}" placeholder="Opcional"></div>
-            <button type="button" class="remove-assignment-btn" style="position: absolute; top: 5px; right: 5px;"><i class="material-icons">close</i></button>
+            <div class="pc-group-header">
+                <span class="pc-group-icon"><i class="material-icons">event</i></span>
+                <h3 class="pc-group-title">Salida</h3>
+                <button type="button" class="remove-assignment-btn pc-group-remove"><i class="material-icons">close</i></button>
+            </div>
+            <div class="pc-fields">
+                <div class="form-group"><label for="outing-date">Fecha:</label><input type="date" class="outing-date" value="${outing.date || ''}" required></div>
+                <div class="form-group"><label for="outing-time">Hora:</label><input type="time" class="outing-time" value="${outing.time || ''}" required></div>
+                <div class="form-group"><label for="outing-location">Punto de Encuentro:</label><input type="text" class="outing-location" value="${outing.location || ''}" required></div>
+                <div class="form-group"><label for="outing-leaders">Encargados:</label><input type="text" class="outing-leaders" value="${outing.leaders || ''}" required></div>
+                <div class="form-group"><label for="outing-territory">N° Territorio:</label><input type="text" class="outing-territory" value="${outing.territory || ''}" placeholder="Opcional"></div>
+            </div>
         `;
         container.appendChild(group);
         group.querySelector('.remove-assignment-btn').addEventListener('click', () => group.remove());
@@ -2953,20 +2965,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     editProgramModal.addEventListener('click', (e) => {
-        if (e.target.classList.contains('add-field-btn')) {
-            const targetId = `edit-${e.target.dataset.target}-fields`;
+        const addBtn = e.target.closest('.add-field-btn');
+        if (addBtn) {
+            const targetId = `edit-${addBtn.dataset.target}-fields`;
             const container = document.getElementById(targetId);
             if (container) {
-                addDynamicField(container, '', '', e.target.dataset.target === 'tesoros' ? 'tesoros_discurso' : 'seamos_conversacion');
+                addDynamicField(container, '', '', addBtn.dataset.target === 'tesoros' ? 'tesoros_discurso' : 'seamos_conversacion');
             }
         }
-        if (e.target.id === 'auto-assign-btn') autoAssign();
+        if (e.target.closest('#auto-assign-btn')) autoAssign();
     });
 
     // Listener para el cambio en el switch de asamblea
     document.getElementById('assembly-switch').addEventListener('change', toggleAssemblyStatus);
 
     cancelEditProgramBtn.addEventListener('click', () => {
+        editProgramModal.classList.add('hidden');
+    });
+
+    // Flecha "atrás" del encabezado del modal: cierra el modal
+    document.getElementById('pgm-back-btn').addEventListener('click', () => {
         editProgramModal.classList.add('hidden');
     });
 
@@ -3129,139 +3147,173 @@ document.addEventListener('DOMContentLoaded', async () => {
         closeSidebar();
     });
 
+    // --- Helpers para los formularios de Programa (Acomodadores / A/V) ---
+    function buildMonthOptionsHtml(selected = '') {
+        const now = new Date();
+        const year = now.getFullYear();
+        const labels = [];
+        for (let i = 0; i < 12; i++) {
+            labels.push(new Date(year, i, 1).toLocaleString('es-ES', { month: 'long', year: 'numeric' }).replace(/^\w/, c => c.toUpperCase()));
+        }
+        const currentLabel = labels[now.getMonth()];
+        const value = selected || currentLabel;
+        if (selected && !labels.includes(selected)) labels.unshift(selected);
+        return labels.map(l => `<option value="${l}" ${l === value ? 'selected' : ''}>${l}</option>`).join('');
+    }
+
+    function buildMemberOptionsHtml(privilege, placeholder, selected = '') {
+        const names = programMembers.filter(m => m.privileges.includes(privilege)).map(m => m.name);
+        if (selected && !names.includes(selected)) names.unshift(selected);
+        return `<option value="">${placeholder}</option>` +
+            names.map(n => `<option value="${n}" ${n === selected ? 'selected' : ''}>${n}</option>`).join('');
+    }
+
+    function buildProgramHeaderHtml(icon, title) {
+        return `
+            <div class="pc-header">
+                <i class="material-icons pc-header-icon">${icon}</i>
+                <h2 class="pc-header-title">${title}</h2>
+                <button type="button" class="pc-close-btn" id="back-to-cards-btn" aria-label="Cerrar"><i class="material-icons">close</i></button>
+            </div>`;
+    }
+
+    function buildProgramFormInnerHtml(cfg) {
+        const { monthId, monthValue = '', containerId, addBtnId, autoBtnId, submitLabel, privilegesId, privPrefix } = cfg;
+        return `
+            <div class="pc-month-band">
+                <i class="material-icons">calendar_month</i>
+                <label for="${monthId}">Mes del Programa:</label>
+                <select id="${monthId}" class="pc-month-select" required>${buildMonthOptionsHtml(monthValue)}</select>
+            </div>
+            <div id="${containerId}" class="pc-assignments"></div>
+            <div class="pc-info-banner">
+                <i class="material-icons">info</i>
+                <span>Complete los datos correspondientes y luego asigne la actividad.</span>
+            </div>
+            <div class="pc-actions">
+                <button type="button" id="${addBtnId}" class="pc-btn pc-btn-outline"><i class="material-icons">arrow_back</i>Añadir Asignación</button>
+                <button type="button" id="${autoBtnId}" class="pc-btn pc-btn-green"><i class="material-icons">check</i>Asignar Automáticamente</button>
+                <button type="submit" class="pc-btn pc-btn-primary"><i class="material-icons">save</i>${submitLabel}</button>
+            </div>
+            <hr class="pc-divider">
+            <div id="eligible-members-collapsible" class="pc-collapsible">
+                <div class="collapsible-header pc-collapsible-header">
+                    <span class="pc-collapsible-title"><i class="material-icons">person</i>Ver Personal Capacitado</span>
+                    <i class="material-icons pc-chevron">expand_more</i>
+                </div>
+                <div class="eligible-members-section hidden pc-collapsible-body">
+                    <ul class="eligible-members-list">
+                        ${programMembers.filter(m => m.privileges.some(p => p.startsWith(privPrefix))).map(member => `
+                            <li>
+                                <strong>${member.name}</strong>:
+                                <span class="pc-muted">
+                                    ${member.privileges.filter(p => p.startsWith(privPrefix)).map(p => privilegesMap[p].split(': ')[1]).join(', ')}
+                                </span>
+                            </li>
+                        `).join('') || '<li>No hay personal asignado.</li>'}
+                    </ul>
+                    <div class="pc-collapsible-footer">
+                        <button class="nav-button manage-capabilities-btn" style="background-color: #6c757d;">Gestionar Capacidades</button>
+                    </div>
+                </div>
+            </div>
+            <div id="${privilegesId}" class="pc-collapsible pc-collapsible-gap">
+                <div class="collapsible-header pc-collapsible-header">
+                    <span class="pc-collapsible-title"><i class="material-icons">lock</i>Ver Privilegios Requeridos</span>
+                    <i class="material-icons pc-chevron">expand_more</i>
+                </div>
+                <div class="hidden pc-collapsible-body">
+                    <ul class="pc-privileges-list">
+                        ${Object.keys(privilegesMap)
+                            .filter(p => p.startsWith(privPrefix))
+                            .map(key => `<li>${privilegesMap[key]}</li>`)
+                            .join('')}
+                    </ul>
+                </div>
+            </div>`;
+    }
+
+    function bindProgramCollapsibles() {
+        document.querySelectorAll('.pc-collapsible .collapsible-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const body = header.nextElementSibling;
+                body.classList.toggle('hidden');
+                header.querySelector('.pc-chevron').textContent = body.classList.contains('hidden') ? 'expand_more' : 'expand_less';
+            });
+        });
+    }
+
+    function buildPreachingFormInnerHtml(cfg) {
+        const { titleId, titleValue = '', containerId, addBtnId, submitLabel } = cfg;
+        return `
+            <div class="pc-month-band">
+                <i class="material-icons">calendar_today</i>
+                <label for="${titleId}">Título del Programa de Salidas:</label>
+                <input type="text" id="${titleId}" class="pc-band-input" value="${titleValue}" placeholder="Ej: Salidas del 1 al 7 de Septiembre" required>
+            </div>
+            <div id="${containerId}" class="pc-assignments"></div>
+            <div class="pc-info-banner">
+                <i class="material-icons">info</i>
+                <span>Complete los datos de cada salida y luego guarde el programa.</span>
+            </div>
+            <div class="pc-actions">
+                <button type="button" id="${addBtnId}" class="pc-btn pc-btn-outline"><i class="material-icons">arrow_back</i>Añadir Salida</button>
+                <button type="submit" class="pc-btn pc-btn-primary"><i class="material-icons">save</i>${submitLabel}</button>
+            </div>`;
+    }
+
     function showAvProgramCreator() {
         lastViewFunction = showAvProgramCreator; // Actualizar la última vista activa
         document.body.classList.add('editor-active');
         scheduleContainer.innerHTML = `
-            <div class="events-container assignment-creator-form">
-                <div class="controls">
-                    <button id="back-to-cards-btn" class="back-button"><i class="material-icons">arrow_back</i>Volver</button>
+            <div class="events-container assignment-creator-form pc-view">
+                <div class="pc-card pc-avc">
+                    ${buildProgramHeaderHtml('videocam', 'Programa de Audio y Video')}
+                    <div class="pc-body">
+                        <form id="add-av-form">
+                            ${buildProgramFormInnerHtml({
+                                monthId: 'av-program-title',
+                                containerId: 'av-assignments-container',
+                                addBtnId: 'add-av-assignment-btn',
+                                autoBtnId: 'auto-assign-av-btn',
+                                submitLabel: 'Guardar Programa de A/V',
+                                privilegesId: 'av-relevant-privileges-collapsible',
+                                privPrefix: 'av_'
+                            })}
+                        </form>
+                    </div>
                 </div>
-                <h2>Programa de Audio y Video</h2>
-                <form id="add-av-form">
-                    <fieldset style="border: none; padding: 0; margin-bottom: 20px;">
-                        <label for="av-program-title">Mes del Programa:</label>
-                        <input type="text" id="av-program-title" placeholder="Ej: Octubre" required>
-                    </fieldset>
-                    <div id="av-assignments-container"></div>
-                    <button type="button" id="add-av-assignment-btn" class="add-field-btn">Añadir Asignación</button>
-                    <hr style="margin: 20px 0;">
-                    <div class="modal-actions" style="background: transparent; padding: 0; justify-content: flex-end;">
-                        <button type="button" id="auto-assign-av-btn" class="nav-button" style="background-color: #28a745;">Asignar Automáticamente</button>
-                        <button type="submit" class="nav-button">Guardar Programa de A/V</button>
-                    </div>
-                    <div id="eligible-members-collapsible" style="margin-top: 30px;">
-                        <div class="collapsible-header">
-                            <h4 style="margin:0; padding:0; font-size: 1em;">Ver Personal Capacitado</h4>
-                            <i class="material-icons">expand_more</i>
-                        </div>
-                        <div class="eligible-members-section hidden" style="border: 1px solid #ddd; border-top: none; padding: 15px;">
-                            <ul class="eligible-members-list">
-                                ${programMembers.filter(m => m.privileges.some(p => p.startsWith('av_'))).map(member => `
-                                    <li>
-                                        <strong>${member.name}</strong>: 
-                                        <span style="color: var(--text-light); font-size: 0.9em;">
-                                            ${member.privileges.filter(p => p.startsWith('av_')).map(p => privilegesMap[p].split(': ')[1]).join(', ')}
-                                        </span>
-                                    </li>
-                                `).join('') || '<li>No hay personal asignado.</li>'}
-                            </ul>
-                            <div style="text-align: right; margin-top: 10px;">
-                                <button class="nav-button manage-capabilities-btn" style="background-color: #6c757d;">Gestionar Capacidades</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="av-relevant-privileges-collapsible" style="margin-top: 15px;">
-                        <div class="collapsible-header">
-                            <h4 style="margin:0; padding:0; font-size: 1em;">Ver Privilegios Requeridos</h4>
-                            <i class="material-icons">expand_more</i>
-                        </div>
-                        <div class="hidden" style="border: 1px solid #ddd; border-top: none; padding: 15px;">
-                            <ul style="list-style: none; padding: 0; margin: 0;">
-                                ${Object.keys(privilegesMap)
-                                    .filter(p => p.startsWith('av_'))
-                                    .map(key => `<li style="padding: 4px 0;">${privilegesMap[key]}</li>`)
-                                    .join('')}
-                            </ul>
-                        </div>
-                    </div>
-                </form>
             </div>
         `;
         document.getElementById('back-to-cards-btn').addEventListener('click', showCardView);
         document.getElementById('add-av-assignment-btn').addEventListener('click', addAvAssignmentField);
         document.getElementById('auto-assign-av-btn').addEventListener('click', autoAssignAv);
         addAvAssignmentField(); // Añadir el primer campo por defecto
-        // Listeners para los nuevos desplegables
-        document.querySelector('#eligible-members-collapsible .collapsible-header').addEventListener('click', (e) => {
-            const header = e.currentTarget;
-            header.nextElementSibling.classList.toggle('hidden');
-            header.querySelector('.material-icons').textContent = header.nextElementSibling.classList.contains('hidden') ? 'expand_more' : 'expand_less';
-        });
-        document.querySelector('#av-relevant-privileges-collapsible .collapsible-header').addEventListener('click', (e) => {
-            const header = e.currentTarget;
-            header.nextElementSibling.classList.toggle('hidden');
-            header.querySelector('.material-icons').textContent = header.nextElementSibling.classList.contains('hidden') ? 'expand_more' : 'expand_less';
-        });
+        bindProgramCollapsibles();
     }
 
     function showAvProgramEditor(data) {
         lastViewFunction = () => showAvProgramEditor(data); // Actualizar la última vista activa, capturando los datos
         document.body.classList.add('editor-active');
         scheduleContainer.innerHTML = `
-            <div class="events-container assignment-creator-form">
-                <div class="controls">
-                    <button id="back-to-cards-btn" class="back-button"><i class="material-icons">arrow_back</i>Volver</button>
+            <div class="events-container assignment-creator-form pc-view">
+                <div class="pc-card pc-avc">
+                    ${buildProgramHeaderHtml('videocam', 'Editar Programa de Audio y Video')}
+                    <div class="pc-body">
+                        <form id="add-av-form" data-original-key="${data.id}">
+                            ${buildProgramFormInnerHtml({
+                                monthId: 'av-program-title',
+                                monthValue: data.title,
+                                containerId: 'av-assignments-container',
+                                addBtnId: 'add-av-assignment-btn',
+                                autoBtnId: 'auto-assign-av-btn',
+                                submitLabel: 'Guardar Cambios',
+                                privilegesId: 'av-relevant-privileges-collapsible',
+                                privPrefix: 'av_'
+                            })}
+                        </form>
+                    </div>
                 </div>
-                <h2>Editar Programa de Audio y Video</h2>
-                <form id="add-av-form" data-original-key="${data.id}">
-                    <fieldset style="border: none; padding: 0; margin-bottom: 20px;">
-                        <label for="av-program-title">Mes del Programa:</label>
-                        <input type="text" id="av-program-title" value="${data.title}" required>
-                    </fieldset>
-                    <div id="av-assignments-container"></div>
-                    <button type="button" id="add-av-assignment-btn" class="add-field-btn">Añadir Asignación</button>
-                    <hr style="margin: 20px 0;">
-                    <div class="modal-actions" style="background: transparent; padding: 0; justify-content: flex-end;">
-                        <button type="button" id="auto-assign-av-btn" class="nav-button" style="background-color: #28a745;">Asignar Automáticamente</button>
-                        <button type="submit" class="nav-button">Guardar Cambios</button>
-                    </div>
-                    <div id="av-relevant-privileges-collapsible" style="margin-top: 15px;">
-                        <div class="collapsible-header">
-                            <h4 style="margin:0; padding:0; font-size: 1em;">Ver Privilegios Requeridos</h4>
-                            <i class="material-icons">expand_more</i>
-                        </div>
-                        <div class="hidden" style="border: 1px solid #ddd; border-top: none; padding: 15px;">
-                            <ul style="list-style: none; padding: 0; margin: 0;">
-                                ${Object.keys(privilegesMap)
-                                    .filter(p => p.startsWith('av_'))
-                                    .map(key => `<li style="padding: 4px 0;">${privilegesMap[key]}</li>`)
-                                    .join('')}
-                            </ul>
-                        </div>
-                    </div>
-                    <div id="eligible-members-collapsible" style="margin-top: 30px;">
-                        <div class="collapsible-header">
-                            <h4 style="margin:0; padding:0; font-size: 1em;">Ver Personal Capacitado</h4>
-                            <i class="material-icons">expand_more</i>
-                        </div>
-                        <div class="eligible-members-section hidden" style="border: 1px solid #ddd; border-top: none; padding: 15px;">
-                            <ul class="eligible-members-list">
-                                ${programMembers.filter(m => m.privileges.some(p => p.startsWith('av_'))).map(member => `
-                                    <li>
-                                        <strong>${member.name}</strong>: 
-                                        <span style="color: var(--text-light); font-size: 0.9em;">
-                                            ${member.privileges.filter(p => p.startsWith('av_')).map(p => privilegesMap[p].split(': ')[1]).join(', ')}
-                                        </span>
-                                    </li>
-                                `).join('') || '<li>No hay personal asignado.</li>'}
-                            </ul>
-                            <div style="text-align: right; margin-top: 10px;">
-                                <button class="nav-button manage-capabilities-btn" style="background-color: #6c757d;">Gestionar Capacidades</button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
             </div>
         `;
         document.getElementById('back-to-cards-btn').addEventListener('click', () => renderSchedules('av'));
@@ -3269,11 +3321,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('add-av-form').addEventListener('submit', handleSaveAvSchedule);
         document.getElementById('auto-assign-av-btn').addEventListener('click', autoAssignAv);
         data.assignments.forEach(assignment => addAvAssignmentField(assignment));
-        document.querySelector('#av-relevant-privileges-collapsible .collapsible-header').addEventListener('click', (e) => {
-            const header = e.currentTarget;
-            header.nextElementSibling.classList.toggle('hidden');
-            header.querySelector('.material-icons').textContent = header.nextElementSibling.classList.contains('hidden') ? 'expand_more' : 'expand_less';
-        });
+        bindProgramCollapsibles();
     }
 
     async function handleSaveAvSchedule(e) {
@@ -3312,16 +3360,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     function addAvAssignmentField(assignment = {}) {
         const container = document.getElementById('av-assignments-container');
         const group = document.createElement('div');
-        group.className = 'assignment-group';
+        group.className = 'assignment-group pc-group';
         group.innerHTML = `
-            <button type="button" class="remove-assignment-btn" style="position: absolute; top: 10px; right: 10px;"><i class="material-icons">close</i></button>
-            <div class="form-group"><label>Fecha:</label><input type="date" class="av-date" value="${assignment.date || ''}" required></div>
-            <div class="form-group"><label>Video:</label><input type="text" class="av-video" value="${assignment.video || ''}" required></div> 
-            <div class="form-group"><label>Audio:</label><input type="text" class="av-audio" value="${assignment.audio || ''}" required></div>
-            <div class="form-group"><label>Plataforma:</label><input type="text" class="av-platform" value="${assignment.platform || ''}" required></div>
-            <div class="form-group"><label>Micrófonos:</label><div class="mic-inputs">
-                <input type="text" class="av-mic-1" placeholder="Encargado 1" value="${assignment.mic1 || ''}" required><input type="text" class="av-mic-2" placeholder="Encargado 2" value="${assignment.mic2 || ''}" required>
-            </div></div>
+            <div class="pc-group-header">
+                <span class="pc-group-icon"><i class="material-icons">event</i></span>
+                <h3 class="pc-group-title">Fechas</h3>
+                <button type="button" class="remove-assignment-btn pc-group-remove"><i class="material-icons">close</i></button>
+            </div>
+            <div class="pc-fields">
+                <div class="form-group"><label>Fecha:</label><input type="date" class="av-date" value="${assignment.date || ''}" required></div>
+                <div class="form-group"><label>Video:</label><select class="av-video" required>${buildMemberOptionsHtml('av_video', 'Seleccionar video', assignment.video || '')}</select></div>
+                <div class="form-group"><label>Audio:</label><select class="av-audio" required>${buildMemberOptionsHtml('av_audio', 'Seleccionar audio', assignment.audio || '')}</select></div>
+                <div class="form-group"><label>Plataforma:</label><select class="av-platform" required>${buildMemberOptionsHtml('av_platform', 'Seleccionar plataforma', assignment.platform || '')}</select></div>
+                <div class="form-group pc-span-2"><label>Micrófonos:</label><div class="mic-inputs pc-mic-inputs">
+                    <select class="av-mic-1" required>${buildMemberOptionsHtml('av_mic', 'Encargado 1', assignment.mic1 || '')}</select>
+                    <select class="av-mic-2" required>${buildMemberOptionsHtml('av_mic', 'Encargado 2', assignment.mic2 || '')}</select>
+                </div></div>
+            </div>
         `;
         container.appendChild(group);
         group.querySelector('.remove-assignment-btn').addEventListener('click', () => group.remove());
@@ -3331,7 +3386,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Guardar las asignaciones manuales y limpiar las automáticas
         const manualAssignments = new Map();
         document.querySelectorAll('#av-assignments-container .assignment-group').forEach((group, groupIndex) => {
-            group.querySelectorAll('input[type="text"]').forEach(input => {
+            group.querySelectorAll('select').forEach(input => {
                 if (input.dataset.manual === 'true') {
                     manualAssignments.set(`${groupIndex}-${input.className}`, input.value);
                 } else {
@@ -3368,7 +3423,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     
         // Ahora, asignamos los campos vacíos.
         assignmentGroups.forEach(group => {
-            const assignedThisDay = Array.from(group.querySelectorAll('input[type="text"]'))
+            const assignedThisDay = Array.from(group.querySelectorAll('select'))
                                          .map(input => input.value)
                                          .filter(Boolean);
     
@@ -3388,15 +3443,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // Usar delegación de eventos en un contenedor padre que siempre existe
-    scheduleContainer.addEventListener('input', (e) => {
-        // Marcar una asignación como manual cuando el usuario escribe en ella
+    const markManualAssignment = (e) => {
+        // Marcar una asignación como manual cuando el usuario la cambia
         const avContainer = e.target.closest('#av-assignments-container');
         const attendantContainer = e.target.closest('#attendant-assignments-container');
 
-        if ((avContainer || attendantContainer) && e.target.tagName === 'INPUT' && e.target.type === 'text') {
+        if (!avContainer && !attendantContainer) return;
+        const isTextInput = e.target.tagName === 'INPUT' && e.target.type === 'text';
+        const isSelect = e.target.tagName === 'SELECT';
+        if (isTextInput || isSelect) {
             e.target.dataset.manual = 'true';
         }
-    });
+    };
+    scheduleContainer.addEventListener('input', markManualAssignment);
+    scheduleContainer.addEventListener('change', markManualAssignment);
     function updateAssignmentHistoryForRole(memberName, privilege, date) {
         if (!memberName || !privilege || !date) return;
         const cleanName = memberName.trim();
@@ -3415,135 +3475,54 @@ document.addEventListener('DOMContentLoaded', async () => {
         lastViewFunction = showAttendantProgramCreator; // Actualizar la última vista activa
         document.body.classList.add('editor-active');
         scheduleContainer.innerHTML = `
-            <div class="events-container assignment-creator-form">
-                <div class="controls">
-                    <button id="back-to-cards-btn" class="back-button"><i class="material-icons">arrow_back</i>Volver</button>
+            <div class="events-container assignment-creator-form pc-view">
+                <div class="pc-card pc-apc">
+                    ${buildProgramHeaderHtml('group', 'Programa de Acomodadores')}
+                    <div class="pc-body">
+                        <form id="add-attendant-form">
+                            ${buildProgramFormInnerHtml({
+                                monthId: 'attendant-program-title',
+                                containerId: 'attendant-assignments-container',
+                                addBtnId: 'add-attendant-assignment-btn',
+                                autoBtnId: 'auto-assign-attendant-btn',
+                                submitLabel: 'Guardar Programa',
+                                privilegesId: 'attendant-relevant-privileges-collapsible',
+                                privPrefix: 'attendant_'
+                            })}
+                        </form>
+                    </div>
                 </div>
-                <h2>Programa de Acomodadores</h2>
-                <form id="add-attendant-form">
-                    <fieldset style="border: none; padding: 0; margin-bottom: 20px;">
-                        <label for="attendant-program-title">Mes del Programa:</label>
-                        <input type="text" id="attendant-program-title" placeholder="Ej: Octubre" required>
-                    </fieldset>
-                    <div id="attendant-assignments-container"></div>
-                    <button type="button" id="add-attendant-assignment-btn" class="add-field-btn">Añadir Asignación</button>
-                    <hr style="margin: 20px 0;">
-                    <div class="modal-actions" style="background: transparent; padding: 0; justify-content: flex-end;">
-                        <button type="button" id="auto-assign-attendant-btn" class="nav-button" style="background-color: #28a745;">Asignar Automáticamente</button>
-                        <button type="submit" class="nav-button">Guardar Programa de Acomodadores</button>
-                    </div>
-                    <div id="eligible-members-collapsible" style="margin-top: 30px;">
-                        <div class="collapsible-header">
-                            <h4 style="margin:0; padding:0; font-size: 1em;">Ver Personal Capacitado</h4>
-                            <i class="material-icons">expand_more</i>
-                        </div>
-                        <div class="eligible-members-section hidden" style="border: 1px solid #ddd; border-top: none; padding: 15px;">
-                            <ul class="eligible-members-list">
-                                ${programMembers.filter(m => m.privileges.some(p => p.startsWith('attendant_'))).map(member => `
-                                    <li>
-                                        <strong>${member.name}</strong>: 
-                                        <span style="color: var(--text-light); font-size: 0.9em;">
-                                            ${member.privileges.filter(p => p.startsWith('attendant_')).map(p => privilegesMap[p].split(': ')[1]).join(', ')}
-                                        </span>
-                                    </li>
-                                `).join('') || '<li>No hay personal asignado.</li>'}
-                            </ul>
-                            <div style="text-align: right; margin-top: 10px;">
-                                <button class="nav-button manage-capabilities-btn" style="background-color: #6c757d;">Gestionar Capacidades</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="attendant-relevant-privileges-collapsible" style="margin-top: 15px;">
-                        <div class="collapsible-header">
-                            <h4 style="margin:0; padding:0; font-size: 1em;">Ver Privilegios Requeridos</h4>
-                            <i class="material-icons">expand_more</i>
-                        </div>
-                        <div class="hidden" style="border: 1px solid #ddd; border-top: none; padding: 15px;">
-                            <ul style="list-style: none; padding: 0; margin: 0;">
-                                ${Object.keys(privilegesMap)
-                                    .filter(p => p.startsWith('attendant_'))
-                                    .map(key => `<li style="padding: 4px 0;">${privilegesMap[key]}</li>`)
-                                    .join('')}
-                            </ul>
-                        </div>
-                    </div>
-                </form>
             </div>
         `;
         document.getElementById('back-to-cards-btn').addEventListener('click', showCardView);
         document.getElementById('add-attendant-assignment-btn').addEventListener('click', addAttendantAssignmentField);
         document.getElementById('auto-assign-attendant-btn').addEventListener('click', autoAssignAttendants);
         addAttendantAssignmentField(); // Añadir el primer campo por defecto
-        // Listeners para los nuevos desplegables
-        document.querySelector('#eligible-members-collapsible .collapsible-header').addEventListener('click', (e) => {
-            const header = e.currentTarget;
-            header.nextElementSibling.classList.toggle('hidden');
-            header.querySelector('.material-icons').textContent = header.nextElementSibling.classList.contains('hidden') ? 'expand_more' : 'expand_less';
-        });
-        document.querySelector('#attendant-relevant-privileges-collapsible .collapsible-header').addEventListener('click', (e) => {
-            const header = e.currentTarget;
-            header.nextElementSibling.classList.toggle('hidden');
-            header.querySelector('.material-icons').textContent = header.nextElementSibling.classList.contains('hidden') ? 'expand_more' : 'expand_less';
-        });
+        bindProgramCollapsibles();
     }
 
     function showAttendantProgramEditor(data) {
         lastViewFunction = () => showAttendantProgramEditor(data); // Actualizar la última vista activa, capturando los datos
         document.body.classList.add('editor-active');
         scheduleContainer.innerHTML = `
-            <div class="events-container assignment-creator-form">
-                <div class="controls">
-                    <button id="back-to-cards-btn" class="back-button"><i class="material-icons">arrow_back</i>Volver</button>
+            <div class="events-container assignment-creator-form pc-view">
+                <div class="pc-card pc-apc">
+                    ${buildProgramHeaderHtml('group', 'Editar Programa de Acomodadores')}
+                    <div class="pc-body">
+                        <form id="add-attendant-form" data-original-key="${data.id}">
+                            ${buildProgramFormInnerHtml({
+                                monthId: 'attendant-program-title',
+                                monthValue: data.title,
+                                containerId: 'attendant-assignments-container',
+                                addBtnId: 'add-attendant-assignment-btn',
+                                autoBtnId: 'auto-assign-attendant-btn',
+                                submitLabel: 'Guardar Cambios',
+                                privilegesId: 'attendant-relevant-privileges-collapsible',
+                                privPrefix: 'attendant_'
+                            })}
+                        </form>
+                    </div>
                 </div>
-                <h2>Editar Programa de Acomodadores</h2>
-                <form id="add-attendant-form" data-original-key="${data.id}">
-                    <fieldset style="border: none; padding: 0; margin-bottom: 20px;">
-                        <label for="attendant-program-title">Mes del Programa:</label>
-                        <input type="text" id="attendant-program-title" value="${data.title}" required>
-                    </fieldset>
-                    <div id="attendant-assignments-container"></div>
-                    <button type="button" id="add-attendant-assignment-btn" class="add-field-btn">Añadir Asignación</button>
-                    <hr style="margin: 20px 0;">
-                    <div class="modal-actions" style="background: transparent; padding: 0; justify-content: flex-end;">
-                        <button type="button" id="auto-assign-attendant-btn" class="nav-button" style="background-color: #28a745;">Asignar Automáticamente</button>
-                        <button type="submit" class="nav-button">Guardar Cambios</button>
-                    </div>
-                    <div id="attendant-relevant-privileges-collapsible" style="margin-top: 15px;">
-                        <div class="collapsible-header">
-                            <h4 style="margin:0; padding:0; font-size: 1em;">Ver Privilegios Requeridos</h4>
-                            <i class="material-icons">expand_more</i>
-                        </div>
-                        <div class="hidden" style="border: 1px solid #ddd; border-top: none; padding: 15px;">
-                            <ul style="list-style: none; padding: 0; margin: 0;">
-                                ${Object.keys(privilegesMap)
-                                    .filter(p => p.startsWith('attendant_'))
-                                    .map(key => `<li style="padding: 4px 0;">${privilegesMap[key]}</li>`)
-                                    .join('')}
-                            </ul>
-                        </div>
-                    </div>
-                    <div id="eligible-members-collapsible" style="margin-top: 30px;">
-                        <div class="collapsible-header">
-                            <h4 style="margin:0; padding:0; font-size: 1em;">Ver Personal Capacitado</h4>
-                            <i class="material-icons">expand_more</i>
-                        </div>
-                        <div class="eligible-members-section hidden" style="border: 1px solid #ddd; border-top: none; padding: 15px;">
-                            <ul class="eligible-members-list">
-                                ${programMembers.filter(m => m.privileges.some(p => p.startsWith('attendant_'))).map(member => `
-                                    <li>
-                                        <strong>${member.name}</strong>: 
-                                        <span style="color: var(--text-light); font-size: 0.9em;">
-                                            ${member.privileges.filter(p => p.startsWith('attendant_')).map(p => privilegesMap[p].split(': ')[1]).join(', ')}
-                                        </span>
-                                    </li>
-                                `).join('') || '<li>No hay personal asignado.</li>'}
-                            </ul>
-                            <div style="text-align: right; margin-top: 10px;">
-                                <button class="nav-button manage-capabilities-btn" style="background-color: #6c757d;">Gestionar Capacidades</button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
             </div>
         `;
         document.getElementById('back-to-cards-btn').addEventListener('click', () => renderSchedules('attendant'));
@@ -3551,16 +3530,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('auto-assign-attendant-btn').addEventListener('click', autoAssignAttendants);
         data.assignments.forEach(assignment => addAttendantAssignmentField(assignment));
         document.getElementById('add-attendant-form').addEventListener('submit', handleSaveAttendantSchedule);
-        document.querySelector('#attendant-relevant-privileges-collapsible .collapsible-header').addEventListener('click', (e) => {
-            const header = e.currentTarget;
-            header.nextElementSibling.classList.toggle('hidden');
-            header.querySelector('.material-icons').textContent = header.nextElementSibling.classList.contains('hidden') ? 'expand_more' : 'expand_less';
-        });
-        document.querySelector('#eligible-members-collapsible .collapsible-header').addEventListener('click', (e) => {
-            const header = e.currentTarget;
-            header.nextElementSibling.classList.toggle('hidden');
-            header.querySelector('.material-icons').textContent = header.nextElementSibling.classList.contains('hidden') ? 'expand_more' : 'expand_less';
-        });
+        bindProgramCollapsibles();
     }
     async function handleSaveAttendantSchedule(e) {
         e.preventDefault();
@@ -3599,7 +3569,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Guardar las asignaciones manuales y limpiar las automáticas
         const manualAssignments = new Map();
         document.querySelectorAll('#attendant-assignments-container .assignment-group').forEach((group, groupIndex) => {
-            group.querySelectorAll('input[type="text"]').forEach(input => {
+            group.querySelectorAll('select').forEach(input => {
                 if (input.dataset.manual === 'true') {
                     manualAssignments.set(`${groupIndex}-${input.className}`, input.value);
                 } else {
@@ -3634,7 +3604,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     
         // 2. Asignar los campos vacíos.
         assignmentGroups.forEach(group => {
-            const assignedThisDay = Array.from(group.querySelectorAll('input[type="text"]'))
+            const assignedThisDay = Array.from(group.querySelectorAll('select'))
                                          .map(input => input.value)
                                          .filter(Boolean);
     
@@ -3740,14 +3710,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     function addAttendantAssignmentField(assignment = {}) {
         const container = document.getElementById('attendant-assignments-container');
         const group = document.createElement('div');
-        group.className = 'assignment-group';
+        group.className = 'assignment-group pc-group';
         group.innerHTML = `
-            <button type="button" class="remove-assignment-btn" style="position: absolute; top: 10px; right: 10px;"><i class="material-icons">close</i></button>
-            <div class="form-group"><label>Fecha:</label><input type="date" class="attendant-date" value="${assignment.date || ''}" required></div>
-            <div class="form-group"><label>Entrada:</label><input type="text" class="attendant-entrance" value="${assignment.entrance || ''}" required></div>
-            <div class="form-group"><label>Auditorio:</label><input type="text" class="attendant-auditorium" value="${assignment.auditorium || ''}" required></div>
-            <div class="form-group"><label>Estacionamiento:</label><input type="text" class="attendant-parking" value="${assignment.parking || ''}" required></div>
-            <div class="form-group"><label>Cámaras:</label><input type="text" class="attendant-cameras" value="${assignment.cameras || ''}" required></div>
+            <div class="pc-group-header">
+                <span class="pc-group-icon"><i class="material-icons">event</i></span>
+                <h3 class="pc-group-title">Fechas</h3>
+                <button type="button" class="remove-assignment-btn pc-group-remove"><i class="material-icons">close</i></button>
+            </div>
+            <div class="pc-fields">
+                <div class="form-group"><label>Fecha:</label><input type="date" class="attendant-date" value="${assignment.date || ''}" required></div>
+                <div class="form-group"><label>Entrada:</label><select class="attendant-entrance" required>${buildMemberOptionsHtml('attendant_entrance', 'Seleccionar entrada', assignment.entrance || '')}</select></div>
+                <div class="form-group"><label>Auditorio:</label><select class="attendant-auditorium" required>${buildMemberOptionsHtml('attendant_auditorium', 'Seleccionar auditorio', assignment.auditorium || '')}</select></div>
+                <div class="form-group"><label>Estacionamiento:</label><select class="attendant-parking" required>${buildMemberOptionsHtml('attendant_parking', 'Seleccionar estacionamiento', assignment.parking || '')}</select></div>
+                <div class="form-group"><label>Cámaras:</label><select class="attendant-cameras" required>${buildMemberOptionsHtml('attendant_cameras', 'Seleccionar cámaras', assignment.cameras || '')}</select></div>
+            </div>
         `;
         container.appendChild(group);
         group.querySelector('.remove-assignment-btn').addEventListener('click', () => group.remove());
@@ -3801,6 +3777,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         sendReportForm.reset(); // Limpia el formulario al cancelar
     });
 
+    // Cerrar con la X del header del modal
+    document.getElementById('report-modal-close').addEventListener('click', () => {
+        sendReportModal.classList.add('hidden');
+        sendReportForm.reset();
+    });
+
     sendReportForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         // El botón está fuera del form, lo buscamos por su ID en el modal.
@@ -3811,7 +3793,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const name = document.getElementById('report-name').value;
         const participated = document.getElementById('report-participated').checked;
         const isRegularPioneer = document.getElementById('report-regular-pioneer').checked;
-        const pioneerType = document.querySelector('input[name="pioneer-type"]:checked').value;
+        const pioneerType = document.getElementById('pioneer-type-select').value;
         const notes = document.getElementById('report-notes').value;
         const reportMonth = document.getElementById('report-month-select').value; // Obtener mes del selector
         const hours = document.getElementById('report-hours').value;
@@ -3896,7 +3878,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="events-container">
                 <div class="controls" style="justify-content: space-between;">
                     <button id="back-to-cards-btn" class="back-button"><i class="material-icons">arrow_back</i>Volver</button>
-                    ${isAdmin() ? `
+                    ${canManageReports() ? `
                         <button id="delete-all-reports-btn" class="cancel-btn" style="background-color: #c82333; color: white;">
                             <i class="material-icons" style="vertical-align: middle; font-size: 1.2em;">delete_sweep</i>
                             Borrar Todo
@@ -3949,28 +3931,45 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function renderUsersList() {
         usersListContainer.innerHTML = ''; // Limpiar lista
-        const usersArray = Object.values(usersData).sort((a, b) => a.name.localeCompare(b.name));
+        const usersArray = Object.values(usersData).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
         if (usersArray.length === 0) {
             usersListContainer.innerHTML = '<p style="text-align: center; color: var(--text-light); margin-top: 20px;">No hay usuarios registrados.</p>';
             return;
         }
 
-        usersArray.forEach(user => {
+        const isAdminUser = isAdmin(); // Solo el admin puede editar/eliminar
+        const usersWithRole = usersArray.filter(u => u.role && u.role !== 'viewer');
+        const usersWithoutRole = usersArray.filter(u => !u.role || u.role === 'viewer');
+
+        const renderUserItem = (user, showActions) => {
             const userDiv = document.createElement('div');
             userDiv.className = 'member-item'; // Reutilizamos el estilo de member-item
             userDiv.innerHTML = `
                 <div style="flex-grow: 1;">
-                    <strong>${user.name}</strong> (${user.dni})
+                    <strong>${user.name || 'Sin nombre'}</strong> (${user.dni})
                     <div style="font-size: 0.8em; color: var(--text-light);">Rol: ${appRoles.find(r => r.value === user.role)?.label || user.role || 'viewer'}</div>
                 </div>
+                ${showActions && isAdminUser ? `
                 <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px;">
                     <button class="nav-button edit-user-role-btn" data-dni="${user.dni}" style="background-color: #17a2b8; margin-right: 5px;">Editar Rol</button>
                     <button class="nav-button delete-user-btn" data-dni="${user.dni}" style="background-color: #dc3545;">Eliminar</button>
-                </div>
+                </div>` : ''}
             `;
-            usersListContainer.appendChild(userDiv);
-        });
+            return userDiv;
+        };
+
+        const renderSection = (title, users, showActions) => {
+            if (users.length === 0) return;
+            const titleEl = document.createElement('h4');
+            titleEl.style.cssText = 'margin: 15px 0 8px; color: var(--primary-color);';
+            titleEl.textContent = `${title} (${users.length})`;
+            usersListContainer.appendChild(titleEl);
+            users.forEach(u => usersListContainer.appendChild(renderUserItem(u, showActions)));
+        };
+
+        renderSection('Personas con rol asignado', usersWithRole, true);
+        renderSection('Sin rol asignado (Lector)', usersWithoutRole, false);
     }
 
     addUserForm.addEventListener('submit', async (e) => {
@@ -4061,7 +4060,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     manageReportsBtn.addEventListener('click', (e) => {
         e.preventDefault();
-        if (isAdmin()) { // Solo permitir si es admin
+        if (canManageReports()) { // Solo admin y encargado de informes
             showManageReportsView();
             closeSidebar();
         }

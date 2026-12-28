@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Progmatic</title>
-    <link rel="stylesheet" href="style.css">
-    <link id="favicon" rel="icon" href="https://icongr.am/material/calendar-check.svg?color=2c5d87" type="image/svg+xml"> <!-- LOGO 1: PESTAÑA DEL NAVEGADOR -->
+    <link rel="stylesheet" href="style.css?v=20261223-14">
+    <link id="favicon" rel="icon" href="logo.svg" type="image/svg+xml"> <!-- LOGO 1: PESTAÑA DEL NAVEGADOR -->
     <!-- Agregaremos un ícono de Google para el botón de "agregar" -->
     <!-- Asegúrate de que este enlace esté presente para los íconos -->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
@@ -20,7 +20,7 @@
     <nav class="navbar">
         <div class="navbar-brand">
             <a href="#" id="navbar-brand-link">
-                <img id="navbar-logo" src="https://icongr.am/material/calendar-check.svg?color=2c5d87" alt="Logo" class="navbar-logo"> <!-- LOGO 2: BARRA DE NAVEGACIÓN -->
+                <img id="navbar-logo" src="logo.svg" alt="Logo" class="navbar-logo"> <!-- LOGO 2: BARRA DE NAVEGACIÓN -->
                 <span class="navbar-brand-text">Organizador</span>
             </a>
         </div>
@@ -55,7 +55,7 @@
     <aside id="sidebar">
         <div class="sidebar-header">
             <a href="#" id="sidebar-brand-link" class="sidebar-item">
-                <img id="sidebar-logo" src="https://icongr.am/material/calendar-check.svg?color=2c5d87" alt="Logo" class="sidebar-avatar" /> <!-- LOGO 3: BARRA LATERAL -->
+                <img id="sidebar-logo" src="logo.svg" alt="Logo" class="sidebar-avatar" /> <!-- LOGO 3: BARRA LATERAL -->
                 <span class="sidebar-label">Mi Organización</span>
             </a>
             <div class="sidebar-item">
@@ -203,11 +203,14 @@
 
     <!-- Modal para Editar Programa -->
     <div id="edit-program-modal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width: 800px; text-align: left; max-height: 90vh; overflow-y: auto;">
-            <h2>Editar Programa</h2>
+        <div class="modal-content pgm">
+            <div class="pgm-header">
+                <span class="pgm-header-icon" id="pgm-back-btn" title="Cerrar"><i class="material-icons">arrow_back</i></span>
+                <h2>Editar Programa</h2>
+            </div>
             <form id="edit-program-form">
                 <fieldset>
-                    <legend>Información General</legend>
+                    <legend><i class="material-icons">info</i>Información General</legend>
                     <div class="form-group" style="width: 100%;">
                         <label for="edit-fecha-texto">Texto de la Semana (ej: 1-7 DE SEPTIEMBRE):</label>
                         <input type="text" id="edit-fecha-texto" required>
@@ -225,8 +228,8 @@
                     </div>
                 </fieldset>
 
-                <fieldset>
-                    <legend>Apertura</legend>
+                <fieldset class="fieldset-apertura">
+                    <legend><i class="material-icons">play_arrow</i>Apertura</legend>
                     <div class="form-grid">
                         <div class="form-group"><label for="edit-presidente">Presidente:</label><input type="text" id="edit-presidente"></div>
                         <div class="form-group"><label for="edit-cancion-inicial">Canción Inicial:</label><input type="text" id="edit-cancion-inicial"></div>
@@ -235,28 +238,27 @@
                 </fieldset>
 
                 <fieldset class="fieldset-tesoros">
-                    <legend>Tesoros de la Biblia</legend>
+                    <legend><i class="material-icons">menu_book</i>Tesoros de la Biblia</legend>
                     <div id="edit-tesoros-fields"></div>
-                    <button type="button" class="add-field-btn" data-target="tesoros">Añadir "Tesoros"</button>
+                    <button type="button" class="add-field-btn" data-target="tesoros"><i class="material-icons">add_circle</i>Añadir "Tesoros"</button>
                 </fieldset>
 
                 <fieldset class="fieldset-seamos">
-                    <legend>Seamos Mejores Maestros</legend>
+                    <legend><i class="material-icons">star</i>Seamos Mejores Maestros</legend>
                     <div id="edit-seamos-fields"></div>
-                    <button type="button" class="add-field-btn" data-target="seamos">Añadir "Seamos"</button>
+                    <button type="button" class="add-field-btn" data-target="seamos"><i class="material-icons">add_circle</i>Añadir "Seamos"</button>
                 </fieldset>
 
                 <fieldset class="fieldset-vida">
-                    <legend>Nuestra Vida Cristiana</legend>
+                    <legend><i class="material-icons">favorite</i>Nuestra Vida Cristiana</legend>
                     <div class="form-grid">
                         <div class="form-group"><label for="edit-cancion-intermedia">Canción Intermedia:</label><input type="text" id="edit-cancion-intermedia"></div>
                     </div>
                     <div id="edit-vida-fields"></div>
-                    <button type="button" class="add-field-btn" data-target="vida">Añadir "Vida"</button>
+                    <button type="button" class="add-field-btn" data-target="vida"><i class="material-icons">add_circle</i>Añadir "Vida"</button>
                 </fieldset>
-                <fieldset>
-                    <legend>Conclusión</legend>
-                    <hr style="margin: 15px 0;">
+                <fieldset class="fieldset-conclusion">
+                    <legend><i class="material-icons">check_circle</i>Conclusión</legend>
                     <div class="form-grid">
                         <div class="form-group"><label for="edit-cancion-final">Canción Final:</label><input type="text" id="edit-cancion-final"></div>
                         <div class="form-group"><label for="edit-oracion-final">Oración Final:</label><input type="text" id="edit-oracion-final"></div>
@@ -267,11 +269,11 @@
                 <div id="datalists-container"></div>
 
                 <div class="modal-actions">
-                    <button type="button" id="auto-assign-btn" class="nav-button" style="background-color: #28a745;">
+                    <button type="button" id="auto-assign-btn" class="nav-button pgm-btn-green" style="background-color: #28a745;">
                         <i class="material-icons" style="vertical-align: middle; font-size: 1.2em; margin-right: 5px;">auto_awesome</i>Asignar Automáticamente
                     </button>
-                    <button type="submit" class="nav-button">Guardar Cambios</button>
-                    <button type="button" id="cancel-edit-program" class="cancel-btn">Cancelar</button>
+                    <button type="submit" class="nav-button pgm-btn-save"><i class="material-icons" style="vertical-align: middle; font-size: 1.2em; margin-right: 5px;">save</i>Guardar Cambios</button>
+                    <button type="button" id="cancel-edit-program" class="cancel-btn pgm-btn-cancel"><i class="material-icons" style="vertical-align: middle; font-size: 1.1em; margin-right: 5px;">close</i>Cancelar</button>
                 </div>
             </form>
         </div>
@@ -382,49 +384,80 @@
     <!-- Modal para Enviar Informe -->
     <div id="send-report-modal" class="modal-overlay hidden">
         <div class="modal-content report-modal-content" style="max-height: 90vh; overflow-y: auto;">
-            <div class="modal-header" style="position: sticky; top: 0; z-index: 1;">
-                <i class="material-icons">send</i>
+            <div class="rm-header">
+                <span class="rm-header-icon"><i class="material-icons">description</i></span>
                 <h2>Enviar Informe</h2>
+                <button type="button" id="report-modal-close" class="rm-x" aria-label="Cerrar"><i class="material-icons">close</i></button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body rm-body">
                 <form id="send-report-form">
-                    <div class="form-group"><label for="report-name">Nombre y Apellido:</label><input type="text" id="report-name" required></div>
-                    <div class="form-group"><label for="report-month-select">Mes del Informe:</label><select id="report-month-select" required></select></div>
-                    
-                    <fieldset class="report-fieldset">
-                        <legend>Participación</legend>
+                    <div class="rm-top-row">
+                        <div class="rm-field">
+                            <label for="report-name"><i class="material-icons">person</i> Nombre y Apellido:</label>
+                            <input type="text" id="report-name" placeholder="Juan Pérez" required>
+                        </div>
+                        <div class="rm-field">
+                            <label for="report-month-select"><i class="material-icons">event</i> Mes del Informe:</label>
+                            <div class="rm-select-wrap">
+                                <i class="material-icons rm-select-icon">event</i>
+                                <select id="report-month-select" required></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rm-section">
+                        <div class="rm-section-title"><span class="rm-badge"><i class="material-icons">groups</i></span> Participación</div>
                         <div class="report-option">
                             <input type="checkbox" id="report-participated"><label for="report-participated">Sí, participé en el ministerio este mes</label>
                         </div>
-                    </fieldset>
-                    
-                    <fieldset class="report-fieldset">
-                        <legend>Precursorado</legend>
-                        <div class="report-option">
-                            <input type="checkbox" id="report-regular-pioneer"><label for="report-regular-pioneer">Soy Precursor Regular</label>
-                        </div>
-                        <div id="regular-pioneer-details" class="hidden regular-pioneer-details-grid">
-                            <div class="form-group">
-                                <label for="report-hours">Horas:</label><input type="number" id="report-hours" min="0">
+                    </div>
+
+                    <div class="rm-section">
+                        <div class="rm-section-title"><span class="rm-badge"><i class="material-icons">menu_book</i></span> Precursorado</div>
+                        <div class="rm-pioneer-row">
+                            <div class="report-option">
+                                <input type="checkbox" id="report-regular-pioneer"><label for="report-regular-pioneer">Soy Precursor Regular</label>
                             </div>
-                            <div class="form-group">
-                                <label for="report-studies">Estudios:</label><input type="number" id="report-studies" min="0">
+                            <div class="rm-aux">
+                                <span class="rm-ghost-radio" aria-hidden="true"></span>
+                                <label for="pioneer-type-select">¿Hice el precursorado auxiliar?</label>
+                                <select id="pioneer-type-select">
+                                    <option value="none" selected>No</option>
+                                    <option value="15">15h</option>
+                                    <option value="30">30h</option>
+                                </select>
                             </div>
                         </div>
-                        <hr class="fieldset-divider">
-                        <label class="pioneer-options-label">¿Hice el precursorado auxiliar?</label>
-                        <div class="pioneer-options">
-                            <div class="report-option"><input type="radio" name="pioneer-type" value="none" id="pioneer-none" checked><label for="pioneer-none">No</label></div>
-                            <div class="report-option"><input type="radio" name="pioneer-type" value="15" id="pioneer-15"><label for="pioneer-15">15h</label></div>
-                            <div class="report-option"><input type="radio" name="pioneer-type" value="30" id="pioneer-30"><label for="pioneer-30">30h</label></div>
+                        <div id="regular-pioneer-details" class="hidden rm-cards">
+                            <div class="rm-card rm-card-blue">
+                                <span class="rm-card-icon"><i class="material-icons">schedule</i></span>
+                                <div class="rm-card-body">
+                                    <div class="rm-card-value">
+                                        <input type="number" id="report-hours" min="0" placeholder="0">
+                                        <span class="rm-card-unit">h</span>
+                                    </div>
+                                    <span class="rm-card-label">Horas en el ministerio</span>
+                                </div>
+                            </div>
+                            <div class="rm-card rm-card-orange">
+                                <span class="rm-card-icon"><i class="material-icons">star</i></span>
+                                <div class="rm-card-body">
+                                    <input type="number" id="report-studies" min="0" placeholder="0">
+                                    <span class="rm-card-label">Horas de precursorado</span>
+                                </div>
+                            </div>
                         </div>
-                    </fieldset>
-                    
-                    <div class="form-group"><label for="report-notes">Notas (opcional):</label><textarea id="report-notes" rows="2" placeholder="Puede incluir horas, revisitas, etc."></textarea></div>
+                    </div>
+
+                    <div class="rm-section">
+                        <div class="rm-section-title"><span class="rm-badge"><i class="material-icons">chat</i></span> Notas (opcional):</div>
+                        <p class="rm-sub">Puede incluir horas, revisitas, etc.</p>
+                        <textarea id="report-notes" rows="2" placeholder="Escriba sus notas aquí..."></textarea>
+                    </div>
                 </form>
-                <div class="modal-actions">
-                    <button type="submit" form="send-report-form" class="nav-button">Enviar</button>
-                    <button type="button" id="cancel-report-btn" class="cancel-btn">Cancelar</button>
+                <div class="rm-actions">
+                    <button type="submit" form="send-report-form" class="nav-button rm-btn-send"><i class="material-icons">send</i> Enviar</button>
+                    <button type="button" id="cancel-report-btn" class="rm-btn-close"><i class="material-icons">close</i> Cerrar</button>
                 </div>
             </div>
         </div>
@@ -466,6 +499,7 @@
                 </form>
 
                 <h3>Usuarios Existentes</h3>
+                <p style="font-size: 0.85em; color: var(--text-light); margin: 4px 0 10px;">Solo un Administrador puede editar o eliminar los roles desde esta sección.</p>
                 <div id="users-list-container">
                     <!-- La lista de usuarios se cargará aquí -->
                 </div>
@@ -563,7 +597,7 @@
   firebase.initializeApp(firebaseConfig);
 </script>
 
-<script src="script.js"></script>
+<script src="script.js?v=20261223-14"></script>
 
 <!-- Registro del Service Worker para PWA -->
 <script>
@@ -574,6 +608,32 @@
         .catch(err => console.log('Fallo en el registro del Service Worker:', err));
     });
   }
+</script>
+
+<!-- Actualización automática cada 2 minutos (solo recarga si hay versión nueva) -->
+<script>
+  (function () {
+    let versionActual = null;
+    async function chequearVersion() {
+      // No interrumpir si el usuario está escribiendo o tiene un modal abierto
+      const activo = document.activeElement;
+      const escribiendo = activo && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activo.tagName);
+      const modalAbierto = document.querySelector('.modal-overlay:not(.hidden)');
+      const cargando = document.getElementById('app-loader') && getComputedStyle(document.getElementById('app-loader')).display !== 'none';
+      if (escribiendo || modalAbierto || cargando) return;
+      try {
+        const res = await fetch('script.js', { cache: 'no-store', method: 'HEAD' });
+        const nueva = res.headers.get('etag') || res.headers.get('last-modified');
+        if (!nueva) return;
+        if (versionActual && nueva !== versionActual) { location.reload(); return; }
+        if (!versionActual) versionActual = nueva;
+      } catch (e) { /* sin conexión: se reintenta en 2 minutos */ }
+    }
+    window.addEventListener('load', () => {
+      setTimeout(chequearVersion, 5000);
+      setInterval(chequearVersion, 120000); // cada 2 minutos
+    });
+  })();
 </script>
 </body>
 </html>
