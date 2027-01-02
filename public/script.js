@@ -3756,7 +3756,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const monthDate = new Date(year, i, 1);
                 const option = document.createElement('option');
                 option.value = `${year}-${String(i + 1).padStart(2, '0')}`; // Formato "YYYY-MM" en huso local
-                option.textContent = monthDate.toLocaleString('es-ES', { month: 'long', year: 'numeric' }).replace(/^\w/, c => c.toUpperCase());
+                option.textContent = monthDate.toLocaleString('es-ES', { month: 'long' }).replace(/^\w/, c => c.toUpperCase()); // Solo el nombre del mes (el año está en el grupo)
                 if (year === currentYear && i === currentMonthIndex) option.selected = true; // Seleccionar mes actual por defecto
                 yearGroup.appendChild(option);
             }
