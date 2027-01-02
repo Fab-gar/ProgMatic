@@ -3739,23 +3739,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     sendReportBtn.addEventListener('click', (e) => {
         e.preventDefault();
 
-        // Poblar el selector de mes con todos los meses del año actual
+        // Poblar el selector con todos los meses de todos los años (agrupados por año)
         const reportMonthSelect = document.getElementById('report-month-select');
         reportMonthSelect.innerHTML = ''; // Limpiar opciones previas
 
         const now = new Date();
         const currentYear = now.getFullYear();
         const currentMonthIndex = now.getMonth(); // 0-11
+        const startYear = 2025; // Primer año con informes
 
-        for (let i = 0; i < 12; i++) {
-            const monthDate = new Date(currentYear, i, 1);
-            const option = document.createElement('option');
-            const monthYearValue = monthDate.toISOString().slice(0, 7); // Formato "YYYY-MM"
-            
-            option.value = monthYearValue;
-            option.textContent = monthDate.toLocaleString('es-ES', { month: 'long', year: 'numeric' }).replace(/^\w/, c => c.toUpperCase());
-            if (i === currentMonthIndex) option.selected = true; // Seleccionar mes actual por defecto
-            reportMonthSelect.appendChild(option);
+        for (let year = currentYear; year >= startYear; year--) {
+            const yearGroup = document.createElement('optgroup');
+            yearGroup.label = String(year);
+
+            for (let i = 11; i >= 0; i--) {
+                const monthDate = new Date(year, i, 1);
+                const option = document.createElement('option');
+                option.value = `${year}-${String(i + 1).padStart(2, '0')}`; // Formato "YYYY-MM" en huso local
+                option.textContent = monthDate.toLocaleString('es-ES', { month: 'long', year: 'numeric' }).replace(/^\w/, c => c.toUpperCase());
+                if (year === currentYear && i === currentMonthIndex) option.selected = true; // Seleccionar mes actual por defecto
+                yearGroup.appendChild(option);
+            }
+
+            reportMonthSelect.appendChild(yearGroup);
         }
 
         sendReportModal.classList.remove('hidden');
