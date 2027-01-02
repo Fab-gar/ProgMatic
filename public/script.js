@@ -1524,7 +1524,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     function showTerritoriesView() {
         document.body.classList.add('editor-active'); // Reutilizar clase para la vista
         scheduleContainer.innerHTML = `
-            <div class="territories-container" style="background-color: var(--card-background); padding: 30px; border-radius: var(--border-radius);">
+            <div class="territories-container">
                 <div class="controls">
                     <button id="back-to-cards-btn" class="back-button"><i class="material-icons">arrow_back</i>Volver a la Lista</button>
                 </div>
